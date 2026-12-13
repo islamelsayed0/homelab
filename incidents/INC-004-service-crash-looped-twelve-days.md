@@ -5,25 +5,27 @@
 | ID | INC-004 |
 | Status | Resolved |
 | Severity | SEV3 |
-| Period | 3 to 15 Nov 2026 (US Eastern) |
+| Period | 3 to 15 Nov 2026 (US Eastern). Times of day not recorded |
 | Duration | About 12 days |
 | Services affected | The browser terminal service on the control plane host |
 | Author | Islam Elsayed |
 
 ## Summary
 
-After the control plane host moved to new hardware ([INC-002](INC-002-migration-moved-everything-except-secrets.md)), the browser terminal service refused connections. Its login secret was one more keychain item that did not migrate. The start script could not read it and exited, the service supervisor started it again, and that repeated 96,499 times over twelve days. A new secret was created on 15 Nov and the service was verified working.
+From 3 to 15 Nov 2026 the browser terminal on the control plane host refused connections. Its login secret was a keychain item that did not survive the hardware move in [INC-002](INC-002-migration-moved-everything-except-secrets.md). The start script could not read the secret and exited with code 44, the service supervisor started it again, and that repeated 96,499 times. Nothing else depended on the service. A new secret was created on 15 Nov, the login was tested, and the incident is resolved.
 
 ## Impact
 
-- The browser terminal was unavailable for about twelve days.
-- The service was restarted 96,499 times. Each start exited with the same error code.
-- Nothing else depended on the service, so no other service was affected.
-- No data loss.
+- The browser terminal was unavailable for about 12 days.
+- The service was started and exited 96,499 times, each time with exit code 44. The count is the supervisor's restart counter at the time of the fix.
+- No other service depended on it, so nothing else was affected.
+- No data loss is recorded.
 
 ## Detection
 
-The status dashboard listed the service as failing within days of the move, and it went on the open items list. It stayed there because nothing else depended on it. It was fixed on 15 Nov, after the owner reported that it was not working. No alert fired on the restart count, because nothing counted restarts.
+The status dashboard listed the service as failing within days of the move, and it went on the open items list. It stayed there because nothing depended on it. On 13 Nov a migration status note listed setting the terminal's password as one of four tasks waiting for the owner at the machine. The fix came on 15 Nov, after the owner reported that the terminal was not working.
+
+No alert is recorded. Nothing counted restarts, so the loop raised no signal of its own.
 
 ## Timeline
 
@@ -31,48 +33,54 @@ All dates 2026, US Eastern. Times of day were not recorded.
 
 | Date | Event |
 |---|---|
-| 3 Nov | Host moves to new hardware. The service starts failing on every start. |
-| Within days | Status dashboard shows the service failing. It goes on the open items list. |
-| 13 Nov | Open items list the secret as waiting for the owner to set it at the machine. |
-| 15 Nov | Owner reports the service not working. Cause confirmed: secret missing, 96,499 restarts. New secret created, service restarted and verified. |
+| 3 Nov | Host moves to new hardware. The service exits on every start from then on. |
+| Within days, date not recorded | Status dashboard shows the service failing. It goes on the open items list. |
+| 13 Nov | Migration status note lists the terminal password among four tasks for the owner at the machine. |
+| 15 Nov | Owner reports the terminal not working. Cause confirmed: secret missing, 96,499 restarts, exit code 44. New secret created, service restarted, login tested. |
 
 ## Root cause
 
-The start script read the service's login secret from the keychain. The migration did not carry that keychain item over, so the script exited before the service started. The supervisor treated each exit as a reason to start it again, so the failure became a permanent restart loop instead of a stopped service.
+The start script read the service's login secret from the keychain. The hardware move did not carry that keychain item over, so the script exited before the service started. The supervisor treated each exit as a reason to start the service again. The result was a restart loop that never ended.
 
 ## Contributing factors
 
-- The script exited quietly on a missing secret instead of reporting it loudly.
-- Nothing counted restarts, so 96,499 failed starts looked the same as a managed service.
-- The fix waited for the owner to choose and type a password at the machine, and the service had no dependents to raise its priority.
+1. The start script exited quietly on a missing secret.
+2. Nothing counted restarts, so 96,499 failed starts looked like a service under management.
+3. The fix was queued for the owner to set a password at the machine. With no dependents, nothing raised its priority.
 
 ## Resolution
 
-A new random secret was generated straight into the active keychain, so it never appeared in a file. The service was restarted. Checks afterwards: a request without a login was refused, a wrong password was refused, and the correct login was accepted, both on the host itself and over the overlay.
+On 15 Nov a new random secret was created in the active keychain and the service was restarted. The login was then checked on the host itself and over the overlay. A request with no login got HTTP 401, a wrong password got 401, and the correct login got 200. Those checks covered the login. Opening a terminal session in a browser was left to the owner, and that result is not recorded.
 
 ## What went well
 
-- The dashboard did show the failure. The signal existed.
-- The missing secret was already on the open items list, so the fix took one session.
-- The fix was verified from both sides: refused without a login, accepted with one, locally and over the overlay.
+- The dashboard showed the failure, so the signal existed.
+- The missing secret was already on the open items list, and the fix took one session.
+- The fix was tested from both sides: refused without a valid login, accepted with one, locally and over the overlay.
 
 ## What went poorly
 
-- A visible failure stayed open for twelve days.
-- The restart loop made the service look managed when it was not working at all.
-- This was the fourth incident with the same shape, a missing or wrong secret followed by a quiet exit, and the third caused by the same migration.
+- The service was down for about 12 days. For how much of that the dashboard showed it failing is not recorded.
+- The restart loop made the service look managed when it was not working.
+- This was the fourth failure with the same shape: a missing or wrong secret, then a quiet exit. It was the third caused by the same hardware move.
 
 ## Action items
 
-| Action | Type | Status |
-|---|---|---|
-| Create a new secret and restart the service | Mitigate | Done |
-| Add restart counts to the weekly host health report | Detect | Open |
-| Fail loudly on missing secrets (roadmap item 4) | Detect | Open |
-| Secrets vault instead of a single keychain (roadmap item 5) | Prevent | Open |
+No structural change has been made yet. Only the direct fix is done.
+
+| Action | Type | Status | Verification |
+|---|---|---|---|
+| Create a new secret and restart the service | Mitigate | Done | 401 with no login and with a wrong password; 200 with the correct login; on the host and over the overlay |
+| Add restart counts to the weekly host health report | Detect | Open | Still listed as proposed in a 28 Nov 2026 review |
+| Make jobs fail loudly on missing secrets (roadmap item 4) | Detect | Open | None yet |
+| Replace the single keychain with a secrets vault (roadmap item 5) | Prevent | Open | None yet |
+
+## Open questions
+
+- On what date did the dashboard first show the service failing?
+- Has restart counting been added to the weekly health report since 28 Nov 2026?
 
 ## Lessons
 
-- A restart loop is not health. A supervisor that restarts a crashing service forever makes it look managed. Count the restarts and alert on them.
-- A failure that is visible but not alerted on can wait as long as nobody needs the service.
-- Nothing structural has changed yet as a result of this incident. The open items above are the honest status.
+- A supervisor that restarts a crashing service forever made it look managed for 12 days. Restart counts need an alert.
+- A failure that shows on a dashboard but raises no alert waits until someone needs the service.

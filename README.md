@@ -202,73 +202,15 @@ These are the rules the lab is actually built on, stated plainly because they ar
 
 ## Incidents
 
-These are drawn from actual failures in this environment rather than from hypotheticals, which is why the uninteresting details are left in.
+These are drawn from actual failures in this environment rather than from hypotheticals, which is why the uninteresting details are left in. Each one has its own report in [incidents/](incidents/README.md), with impact, timeline, root cause, and action items with their current status. The severity scale is defined in the [incident index](incidents/README.md#severity-scale).
 
-### Monitoring that was silently dead
-
-**Symptom.** An external dead man switch is configured so the monitoring host checks in on a schedule and an outside service raises an alert if the check in stops arriving. The alert fired. Working backwards from it, the check in had been failing for roughly twenty hours and nobody had noticed.
-
-**Initial read.** I assumed the monitoring host had gone down or lost its network path, since that is the exact failure the dead man switch exists to catch. I went looking for a dead host.
-
-**Root cause.** The host was fine and had been fine the whole time. A placeholder value had been left in the credential store instead of the real check in identifier, so the heartbeat was being posted to nothing. From the host's side everything looked correct: the scheduled job ran on time, it reported success, and it had been reporting success into the void for most of a day.
-
-**Fix.** I corrected the stored value, then verified the whole path end to end by deliberately stopping the heartbeat and confirming that an alert actually arrived.
-
-**What changed afterward.** No monitoring component is considered working until its alert path has been tested by deliberately triggering it. Configuration that references an external identifier is verified against the live service rather than assumed correct once it has been written down.
-
-The broader lesson is that monitoring can fail in a way that looks identical to everything being healthy, which is why at least one check has to live outside the system it watches.
-
-### A migration that moved everything except the secrets
-
-**Symptom.** Right after the control plane host moved to new hardware, the external dead man switch reported it down, and the backup watchdog reported that the nightly backup had failed. The host was up and every file was present.
-
-**Initial read.** The migration had reported success and the files were all there, so I expected services to resume on their own and treated the first alert as a network hiccup on the new machine.
-
-**Root cause.** The migration restored the login keychain under a renamed file locked with the old host's password, so every service secret was effectively missing. The heartbeat script could not read its check in URL and exited quietly. The backup job could not read its repository password and failed the same way. The same migration also dropped privacy permissions, remote login and screen sharing, and the overlay publishing configuration, and the node came back with a new overlay address, so services bound to the old address crashed on start.
-
-**Fix.** Recreated the missing secrets in the active keychain, granted permissions again, rebound services to the new address, restored remote access and overlay publishing, then verified the heartbeat reached the external service and a backup ran to completion.
-
-**What changed afterward.** The old host stayed untouched as rollback until the new one passed every check. A daily login self check now runs before the scheduled jobs. The alert path worked exactly as designed: the dead man switch fired, the watchdog caught the backup failure, and Time Machine kept running, so one copy existed throughout. The uncomfortable part is that this is the second time a heartbeat went quiet because of a credential store problem, which is why a secrets vault and loud failure on missing secrets are now on the roadmap.
-
-### A log file that ate half the disk
-
-**Symptom.** Free space on the control plane host dropped by roughly half with no new workload.
-
-**Initial read.** The metrics agent looked healthy, so I did not suspect it first and started with the usual suspects: caches and downloads.
-
-**Root cause.** A collector plugin in the metrics agent hit a permission error and logged it about a thousand times a second. The log had no rotation and no size cap, and it reached 26 GB. The permission error itself traced back to privacy permissions that did not survive the migration.
-
-**Fix.** Truncated the file and turned that log output off.
-
-**What changed afterward.** The weekly health report flags any log directory over 2 GB. Rotation and hard size caps are still missing, which is why they are on the roadmap.
-
-### A service that crash looped for twelve days
-
-**Symptom.** The browser terminal on the control plane host refused connections after the hardware move.
-
-**Initial read.** There was not much to misread. The status dashboard listed the service as failing within days of the move, and it went on the open items list. It stayed there because nothing else depended on it.
-
-**Root cause.** Its login secret was one more keychain item that did not migrate. The start script could not read it and exited, the service supervisor started it again, and that repeated 96,499 times over twelve days.
-
-**Fix.** Created a new secret in the active keychain, restarted the service, and verified that it refuses a request without a login and accepts one with it, both locally and over the overlay.
-
-**What changed afterward.** Nothing structural yet, which is the honest answer. This is the fourth incident with the same shape, a missing or wrong secret followed by a quiet exit, and the third caused by the same migration. Loud failure on missing secrets stays on the roadmap, and restart counts belong in the weekly health report.
-
-### Broadcast storm from a cabling loop
-
-**Symptom.** While cabling the switch for the first time, a machine came up with a self assigned link local address instead of a lease. It was physically connected and nothing was answering its DHCP request.
-
-**Initial read.** A self assigned address usually points at DHCP, so I started on the gateway and its lease configuration. That was the wrong end of the problem, and it cost time.
-
-**Root cause.** Two separate physical faults. The first was an uplink cable that was not fully seated, which accounted for the missing lease. The second, found while tracing the first, was a redundant cable run that had created a physical loop between two switch ports. Switches flood broadcast traffic out every port when the destination is unknown, and in a loop that frame comes back and is flooded again, circulating and multiplying until it saturates the segment.
-
-**Fix.** I seated the uplink properly, removed the redundant run, and enabled loop prevention on the switch. Spanning Tree Protocol prevents this class of failure by detecting redundant paths and blocking one of them, leaving a loop free topology, then unblocking the backup path if the active one fails.
-
-Worth naming the connection explicitly: STP runs a spanning tree algorithm over the switch topology graph. It is the same algorithm taught in a data structures course, applied to physical hardware instead of an abstract graph, and seeing it show up as a real outage is a better argument for the theory than any assignment was.
-
-**What changed afterward.** Loop prevention is enabled on the switch. Cables are labeled at both ends. One cable gets seated fully before the next one is handled, rather than fanning several in at once and sorting it out afterwards.
-
-Verify physical topology before suspecting configuration, because the cheapest explanation is usually a cable.
+| ID | Date or period | Title | Severity | Status | Summary |
+|---|---|---|---|---|---|
+| [INC-001](incidents/INC-001-monitoring-silently-dead.md) | Before 13 Aug 2026 | Monitoring that was silently dead | SEV2 | Resolved | A placeholder in the credential store sent the heartbeat nowhere for about 20 hours while the job reported success. |
+| [INC-002](incidents/INC-002-migration-moved-everything-except-secrets.md) | 3 to 13 Nov 2026 | A migration that moved everything except the secrets | SEV1 | Resolved | A hardware move restored every file but no usable secrets, breaking the heartbeat and both restic backups and losing their earlier history. |
+| [INC-003](incidents/INC-003-log-file-ate-half-the-disk.md) | Found 1 Nov 2026 | A log file that ate half the disk | SEV3 | Mitigated | A metrics plugin logged a permission error about a thousand times a second into an uncapped log that reached 26 GB. |
+| [INC-004](incidents/INC-004-service-crash-looped-twelve-days.md) | 3 to 15 Nov 2026 | A service that crash looped for twelve days | SEV3 | Resolved | The browser terminal lost its login secret in the move and was restarted 96,499 times before it was fixed. |
+| [INC-005](incidents/INC-005-broadcast-storm-cabling-loop.md) | Before 13 Aug 2026 | Broadcast storm from a cabling loop | SEV3 | Resolved | A missing address lease traced to an unseated uplink and, behind it, a cable loop between two switch ports. |
 
 ---
 

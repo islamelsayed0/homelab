@@ -10,7 +10,7 @@ August to December 2026 were written in December 2026 from the change log and no
 |---|---|---|
 | [December 2026](2026-12.md) (month to date) | [INC-008](../incidents/INC-008-expired-tls-certificate-blocked-browsers-for-a-week/) | Certificate renewal automated with a check of the served certificate, chat gateway given its own login, devices moved to a second switch |
 | [November 2026](2026-11.md) | [INC-002](../incidents/INC-002-hardware-migration-lost-secrets-and-backups/) | Control plane host moved to 32 GB hardware, both backup repositories rebuilt, new gateway and wireless |
-| [October 2026](2026-10.md) | [INC-007](../incidents/INC-007-backups-stopped-13-days-unmonitored-alerts/) | Backups restored, restore test passed, freshness watchdog added, device monitoring fixed after three months |
+| [October 2026](2026-10.md) | [INC-007](../incidents/INC-007-backups-stopped-13-days-unmonitored-alerts/) | Backups restored, restore test passed, freshness watchdog added, device monitoring fixed after 90 days |
 | [September 2026](2026-09.md) | None | 5 Gbps fiber installed. Backups stopped on 21 Sep and were found in October |
 | [August 2026](2026-08.md) | None | Public lab write up published with its first two incident write ups |
 

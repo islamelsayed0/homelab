@@ -14,7 +14,7 @@
 
 ## Executive summary
 
-The TLS certificate for the private web console on the control plane host expired on 3 Dec 2026, and no browser could open the console for about a week. Renewal was a manual step, and no expiry alert is recorded. On 10 Dec the certificate was reissued, valid to 2 Feb 2027. The same day renewal became a daily automated job. It renews at 21 days left, checks that the key matches, restarts the console and confirms the console serves the new certificate.
+The TLS certificate for the private web console on the control plane host expired on 3 Dec 2026, and no browser could open the console for about a week. Renewal was a manual step, and no expiry alert is recorded. On 10 Dec the certificate was reissued, valid to 2 Feb 2027. The same day renewal became a daily automated job. It renews at 21 days left, checks that the key matches, restarts the console and confirms the console serves the new certificate. A browser check after the manual renewal is not recorded, and the job has not run a renewal yet.
 
 ## Impact
 
@@ -24,7 +24,7 @@ The TLS certificate for the private web console on the control plane host expire
 
 ## Detection
 
-How the expiry was noticed is not recorded, and no alert on the approaching or past expiry is recorded. Browsers reject a certificate the moment it passes its expiry date, with no grace period, so the outage began on the expiry date.
+How the expiry was noticed is not recorded, and no alert on the approaching or past expiry is recorded. The change log dates the outage from the expiry on 3 Dec to the renewal on 10 Dec.
 
 ## Timeline
 
@@ -53,11 +53,11 @@ The same day a daily renewal job went in at 04:15. When 21 days or fewer remain,
 
 ## Corrective and preventive actions
 
-| Action | Type | Status | Verification |
-|---|---|---|---|
-| Renew the certificate by hand and restart the console | Mitigate | Done | New certificate valid to 2 Feb 2027. No browser check recorded |
-| Renew daily at 21 days or fewer, check the key, keep the previous pair, restart and confirm the served certificate | Prevent | In place | First renewal due around 12 Jan 2027 |
-| Alert on certificate expiry from a check that does not depend on the renewal job | Detect | Open | Proposed in this report |
+| Action | Owner | Type | Status | Verification |
+|---|---|---|---|---|
+| Renew the certificate by hand and restart the console | Islam Elsayed | Mitigate | Done | New certificate valid to 2 Feb 2027. No browser check recorded |
+| Renew daily at 21 days or fewer, check the key, keep the previous pair, restart and confirm the served certificate | Islam Elsayed | Prevent | In place | No renewal run recorded yet. The first is expected around 12 Jan 2027 |
+| Alert on certificate expiry from a check that does not depend on the renewal job | Islam Elsayed | Detect | Open | Proposed in this report |
 
 ## What I learned
 

@@ -46,7 +46,7 @@ The metrics agent's `apps.plugin` collector hit a permission error and logged it
 2. Why did it reach 26 GB? It received an error about a thousand times a second and had no rotation or size cap.
 3. Why was the plugin getting a permission error? Not recorded. The chain stops here, which is why the status is Mitigated.
 
-An earlier version of this report linked the permission error to the hardware move. The change log rules that out: the file was found and truncated on 1 Nov, two days before the move on 3 Nov, so it grew on the old host.
+The hardware move is ruled out as the cause. The change log records the file as found and truncated on 1 Nov, two days before the move on 3 Nov, so it grew on the old host.
 
 ## Contributing factors
 
@@ -60,18 +60,18 @@ The log was truncated, and the agent's configuration was changed to turn collect
 
 ## Corrective and preventive actions
 
-| Action | Type | Status | Verification |
-|---|---|---|---|
-| Truncate the log and turn off its collector and access log output | Mitigate | In place | Agent restarted and dashboard checked. No later size check recorded |
-| Flag any log directory over 2 GB in the weekly host health report | Detect | In place | No test recorded |
-| Add log rotation and hard size caps across the host (roadmap item 4) | Prevent | Open | Still listed as proposed on 28 Nov 2026 |
-| Centralise log aggregation (roadmap item 8) | Detect | Open | None yet |
+| Action | Owner | Type | Status | Verification |
+|---|---|---|---|---|
+| Truncate the log and turn off its collector and access log output | Islam Elsayed | Mitigate | In place | Agent restarted and dashboard checked. No later size check recorded |
+| Flag any log directory over 2 GB in the weekly host health report | Islam Elsayed | Detect | In place | No test recorded |
+| Add log rotation and hard size caps across the host (roadmap item 4) | Islam Elsayed | Prevent | Open | Still listed as proposed on 28 Nov 2026 |
+| Centralise log aggregation (roadmap item 8) | Islam Elsayed | Detect | Open | None yet |
 
 ## What I learned
 
 - Every log needs rotation and a size cap from the day it is created. An uncapped log turns any error loop into a capacity incident; here one permission error became 26 GB.
 - Silencing a log is mitigation, not a fix. Turning the output off stopped the growth, but the permission error is still unexplained, and a future error in that collector may now leave no record.
 - A weekly size flag is detection after the fact. It finds the next runaway log once it has grown; rotation and caps are what stop the growth.
-- A causal story has to match the dates. The first write up blamed the hardware move, and the change log showed the file was truncated two days before it.
+- A causal explanation has to agree with the dated change record. Here the dates ruled out the hardware move, because the file was truncated two days before it.
 
 Skills shown: Netdata, log rotation and size caps, disk capacity troubleshooting, root cause verification against change records.

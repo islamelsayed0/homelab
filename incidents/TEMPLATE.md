@@ -25,7 +25,7 @@ How to use this template
 | Duration | Measured value, or Not recorded |
 | Detection method | Alert, external monitor, user report, manual inspection, or Not recorded |
 | Services affected | Generic names only |
-| Root cause category | Configuration, Credential, Capacity, Dependency, Deployment or Physical |
+| Root cause category | Configuration, Credential, Capacity, Dependency or Physical |
 | Author | Islam Elsayed |
 
 ## Executive summary
@@ -66,9 +66,9 @@ What restored service, when, and the test that proved it.
 
 ## Corrective and preventive actions
 
-| Action | Type | Status | Verification |
-|---|---|---|---|
-| Verb first, with an end state someone can check | Prevent, Detect, Mitigate or Process | Done, In place or Open | How completion was checked, or None yet |
+| Action | Owner | Type | Status | Verification |
+|---|---|---|---|---|
+| Verb first, with an end state someone can check | Islam Elsayed | Prevent, Detect, Mitigate or Process | Done, In place or Open | How completion was checked, or None yet |
 
 Islam Elsayed owns every item. Include at least one Prevent item. Use Done only when a check is recorded.
 

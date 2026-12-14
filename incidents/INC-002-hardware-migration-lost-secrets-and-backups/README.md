@@ -22,7 +22,7 @@ On 3 Nov 2026 the control plane host moved to new hardware through a full restor
 |---|---|
 | Vault backup (restic, hourly) | Failed every hour from 3 Nov until a new repository took its first snapshot at 11:42 on 7 Nov |
 | Host backup (restic, nightly) | Failed every night from 4 to 9 Nov, six nights. New repository created on 9 Nov |
-| Backup history | The old vault repository's password could not be confirmed, so its history could not be read, and the repository was later deleted. The old host repository is kept but cannot be read with the credentials available |
+| Backup history | The old vault repository's password could not be confirmed, so its history could not be read, and the repository was later deleted. The old host repository is kept but cannot be read with the credentials available. Recovery through the renamed old keychain, last recorded unopened, has not been tried |
 | Remaining copy | Time Machine kept running, so one full copy existed throughout. It sits on the same drive as both restic repositories |
 | Monitoring | The dead man switch reported the host down while it was up. Silent period not recorded |
 | Host identity | New overlay address, so services bound to the old one crashed on start. Remote access and overlay publishing off. Messaging sender list not migrated (fixed 3 Nov) |
@@ -74,16 +74,16 @@ Missing secrets were recreated in the active keychain, permissions granted again
 
 ## Corrective and preventive actions
 
-| Action | Type | Status | Verification |
-|---|---|---|---|
-| Restore the heartbeat URL and set new passwords for both backup jobs | Mitigate | Done | Heartbeat reached the outside service; a backup ran to completion; `restic check` clean on 9 Nov |
-| Keep the old host as rollback until heartbeat and backup pass on the new one | Mitigate | Done | Old host recorded as wiped on 17 Nov, after both checks |
-| Take the chat integration that lost its secret out of service | Mitigate | In place | Recorded as removed on 7 Nov. No check recorded |
-| Run a daily login self check before the morning scheduled jobs | Detect | In place | Runs daily. No deliberate failure test recorded |
-| Publish a post migration checklist covering keychain, permissions, overlay address, publishing and end to end checks | Prevent | Done | Published in the README troubleshooting playbook. Not yet used on a migration |
-| Turn the checklist into a tested runbook with a restore test from both backup tools (roadmap item 3) | Prevent | Open | None yet |
-| Make jobs fail loudly on missing secrets, and replace the single keychain with a secrets vault (roadmap items 4 and 5) | Prevent | Open | None yet |
-| Add a second physical backup medium and an off site copy (roadmap items 1 and 2) | Prevent | Open | Every backup is still on one drive |
+| Action | Owner | Type | Status | Verification |
+|---|---|---|---|---|
+| Restore the heartbeat URL and set new passwords for both backup jobs | Islam Elsayed | Mitigate | Done | Heartbeat reached the outside service; a backup ran to completion; `restic check` clean on 9 Nov |
+| Keep the old host as rollback until heartbeat and backup pass on the new one | Islam Elsayed | Mitigate | Done | Old host recorded as wiped on 17 Nov, after both checks |
+| Take the chat integration that lost its secret out of service | Islam Elsayed | Mitigate | In place | Recorded as removed on 7 Nov. No check recorded |
+| Run a daily login self check before the morning scheduled jobs | Islam Elsayed | Detect | In place | Runs daily. No deliberate failure test recorded |
+| Publish a post migration checklist covering keychain, permissions, overlay address, publishing and end to end checks | Islam Elsayed | Prevent | Done | Published in the README troubleshooting playbook. Not yet used on a migration |
+| Turn the checklist into a tested runbook with a restore test from both backup tools (roadmap item 3) | Islam Elsayed | Prevent | Open | None yet |
+| Make jobs fail loudly on missing secrets, and replace the single keychain with a secrets vault (roadmap items 4 and 5) | Islam Elsayed | Prevent | Open | None yet |
+| Add a second physical backup medium and an off site copy (roadmap items 1 and 2) | Islam Elsayed | Prevent | Open | Every backup is still on one drive |
 
 ## What I learned
 

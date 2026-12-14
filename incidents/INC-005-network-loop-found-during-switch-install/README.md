@@ -19,7 +19,7 @@ While a new managed switch was being cabled, one machine came up with a self ass
 ## Impact
 
 - One machine had no working network address until the uplink was seated.
-- The loop could circulate broadcast traffic across the wired segment. How much it carried, and whether other devices were affected, was not measured.
+- How much traffic the loop carried, and whether other devices were affected, was not measured.
 - No data loss is recorded.
 
 ## Detection
@@ -49,7 +49,7 @@ The observed failure came from the uplink toward the gateway. It was not fully s
 2. Why no answer? The request never reached the gateway.
 3. Why not? The uplink cable was not fully seated.
 
-The loop was a latent fault. A redundant run connected two ports on the same switch, and loop prevention was not yet on, so nothing blocked the second path. A switch floods broadcast frames, and frames for unknown destinations, out of every port. In a loop those frames return and are flooded again, multiplying until they can saturate the segment, which is a broadcast storm. Whether that happened here was not measured.
+The loop was a latent fault. A redundant run connected two ports on the same switch, and loop prevention was not yet on, so nothing blocked the second path. The redundant run formed a layer 2 loop. Its traffic volume and its effect on other devices were not measured.
 
 ## Contributing factors
 
@@ -59,22 +59,22 @@ The loop was a latent fault. A redundant run connected two ports on the same swi
 
 ## Resolution and verification
 
-The uplink was seated fully and the redundant run removed. Loop prevention was enabled on the switch. The record names that setting, not the protocol behind it. Spanning Tree Protocol is the standard control for this failure class: it detects redundant paths, blocks one to leave a loop free topology, and unblocks the backup path if the active one fails. The 28 Nov 2026 network inventory records loop prevention as on for that switch. Its devices moved to a different switch on 11 Dec 2026, which is covered by an open action below.
+The uplink was seated fully and the redundant run removed. Loop prevention was enabled on the switch. The record does not identify the protocol behind that setting. The 28 Nov 2026 network inventory records loop prevention as on for that switch. Its devices moved to a different switch on 11 Dec 2026, which is covered by an open action below.
 
 ## Corrective and preventive actions
 
-| Action | Type | Status | Verification |
-|---|---|---|---|
-| Seat the uplink and remove the redundant run | Mitigate | In place | No test recorded |
-| Enable loop prevention on the switch | Prevent | In place | Recorded as on in the 28 Nov 2026 inventory |
-| Confirm loop prevention on the switch that took over its devices on 11 Dec 2026 | Prevent | Open | None yet |
-| Label every cable at both ends | Prevent | Open | Completion not yet confirmed |
-| Seat and check one cable before connecting the next | Prevent | In place | No test recorded |
+| Action | Owner | Type | Status | Verification |
+|---|---|---|---|---|
+| Seat the uplink and remove the redundant run | Islam Elsayed | Mitigate | In place | No test recorded |
+| Enable loop prevention on the switch | Islam Elsayed | Prevent | In place | Recorded as on in the 28 Nov 2026 inventory |
+| Confirm loop prevention on the switch that took over its devices on 11 Dec 2026 | Islam Elsayed | Prevent | Open | None yet |
+| Label every cable at both ends | Islam Elsayed | Prevent | Open | Completion not yet confirmed |
+| Seat and check one cable before connecting the next | Islam Elsayed | Prevent | In place | No test recorded |
 
 ## What I learned
 
 - A self assigned address proves the DHCP request got no answer. It does not say where the request was lost, so I check link state and the physical path before the server's configuration.
-- Loop prevention is a day zero setting. It belongs on before a switch carries traffic, because one redundant cable is enough to start a broadcast storm.
+- Loop prevention is a day zero setting. It belongs on before a switch carries traffic, because one redundant cable is enough to form a loop.
 - Tracing the whole physical path finds latent faults as well as the active one. The loop caused no recorded symptom and came to light only because the uplink was traced by hand.
 
 Skills shown: layer 2 switching, switch loop prevention, DHCP troubleshooting, physical layer diagnosis.

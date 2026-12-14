@@ -1,4 +1,4 @@
-# INC-006: Device monitoring failed 21,676 times over three months with no alert
+# INC-006: Device monitoring failed 21,676 times over 90 days with no alert
 
 | Field | Value |
 |---|---|
@@ -65,18 +65,18 @@ On 6 Oct a new job began forwarding collector alerts to the phone every 15 minut
 
 ## Corrective and preventive actions
 
-| Action | Type | Status | Verification |
-|---|---|---|---|
-| Pass `PWD` and `SHLVL` to every command the collector runs | Prevent | Done | Fault reproduced and cleared with a test launchd job; a scheduled run updated all six devices |
-| Log the raw output when a command returns something other than JSON | Detect | In place | No later failure has exercised it |
-| Forward collector alerts to the phone every 15 minutes, with a noise filter | Detect | In place | Running since 6 Oct. No deliberate test alert recorded |
-| Alert when a collection step keeps failing or its data stops changing | Detect | Open | Proposed in this report |
+| Action | Owner | Type | Status | Verification |
+|---|---|---|---|---|
+| Pass `PWD` and `SHLVL` to every command the collector runs | Islam Elsayed | Prevent | Done | Fault reproduced and cleared with a test launchd job; a scheduled run updated all six devices |
+| Log the raw output when a command returns something other than JSON | Islam Elsayed | Detect | In place | No later failure has exercised it |
+| Forward collector alerts to the phone every 15 minutes, with a noise filter | Islam Elsayed | Detect | In place | Running since 6 Oct. No deliberate test alert recorded |
+| Alert when a collection step keeps failing or its data stops changing | Islam Elsayed | Detect | Open | Proposed in this report |
 
 ## What I learned
 
-- An exit code of 0 is not proof of success. The tool printed an error and exited 0 for three months, so health checks have to validate the output itself and log the raw text when validation fails.
+- An exit code of 0 is not proof of success. The tool printed an error and exited 0 for about 90 days, so health checks have to validate the output itself and log the raw text when validation fails.
 - A scheduler is a different runtime from a terminal. launchd starts jobs with a minimal environment, so I reproduce scheduler bugs under a test scheduler job. That is how this cause was proved.
 - A failure that is only logged stays invisible. 21,676 log lines raised nothing, so collection failures need an alert of their own.
-- A frozen data source makes a detection rule go quiet without failing. The new device rule looked healthy for three months because it had no new data to judge.
+- A frozen data source makes a detection rule go quiet without failing. The new device rule looked healthy for about 90 days because it had no new data to judge.
 
 Skills shown: macOS launchd environment, Python, Tailscale, output validation, root cause reproduction under a test scheduler job, alert routing.

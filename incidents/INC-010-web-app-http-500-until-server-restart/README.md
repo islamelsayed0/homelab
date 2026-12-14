@@ -1,4 +1,4 @@
-# INC-010: Web app page returned HTTP 500 from a stale server process
+# INC-010: Web app page returned HTTP 500 until the server process restarted
 
 | Field | Value |
 |---|---|
@@ -9,7 +9,7 @@
 | Duration | Not recorded |
 | Detection method | Not recorded |
 | Services affected | The page of a personal web app on the control plane host. Its API kept working |
-| Root cause category | Deployment |
+| Root cause category | Configuration |
 | Author | Islam Elsayed |
 
 ## Executive summary
@@ -50,20 +50,19 @@ Inferred: the process that predated the build had lost read access to the rebuil
 
 ## Resolution and verification
 
-On 10 Dec the process wrapper was stopped and launchd, which supervises it, started it again. The fix was then checked on every path a user takes: the page, the API and the link over the overlay all returned HTTP 200.
+On 10 Dec the process wrapper was stopped and launchd, which supervises it, started it again. The page, the API and the link over the overlay then each returned HTTP 200.
 
 ## Corrective and preventive actions
 
-| Action | Type | Status | Verification |
-|---|---|---|---|
-| Restart the server process | Mitigate | Done | Page, API and overlay link returned 200 |
-| Restart the server as part of each frontend build | Prevent | Open | Proposed in this report |
-| Check the page, not only the API, in uptime monitoring | Detect | Open | Proposed in this report |
+| Action | Owner | Type | Status | Verification |
+|---|---|---|---|---|
+| Restart the server process | Islam Elsayed | Mitigate | Done | Page, API and overlay link returned 200 |
+| Restart the server as part of each frontend build | Islam Elsayed | Prevent | Open | Proposed in this report |
+| Check both the page and the API in uptime monitoring | Islam Elsayed | Detect | Open | Proposed in this report |
 
 ## What I learned
 
 - A long running process carries state from before the last deploy. A deploy is finished when the serving process has restarted and a request to the changed path succeeds.
 - Health checks have to exercise the user facing path. The API returned 200 while the page returned 500, so an API check alone would have reported healthy.
-- A fix is verified on every path a user takes. Here that meant the page, the API and the overlay link.
 
-Skills shown: macOS launchd service management, deployment verification, HTTP health checks, file permission diagnosis.
+Skills shown: macOS launchd service management, deployment verification, HTTP health checks, HTTP 500 triage.

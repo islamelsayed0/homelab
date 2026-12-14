@@ -1,4 +1,4 @@
-# INC-009: Chat gateway authentication failed on a borrowed 20 KB login it could not refresh
+# INC-009: Chat gateway authentication failed on a borrowed login stored in a 20 KB keychain item
 
 | Field | Value |
 |---|---|
@@ -14,7 +14,7 @@
 
 ## Executive summary
 
-At 22:58 EST on 7 Dec 2026 a message to the chat gateway got an authentication error in reply. The gateway had been borrowing another command line tool's stored login from the macOS keychain, and it would not refresh that login. The keychain item was about 20 KB, against a 4,095 byte limit. Each time the borrowed token expired, the gateway had no credentials. The gateway now has its own OAuth login at priority 0, with the borrowed login as a fallback at priority 1, and a manual login refresh returned status ok.
+At 22:58 EST on 7 Dec 2026 a message to the chat gateway got an authentication error in reply. The gateway had been borrowing another command line tool's stored login from the macOS keychain, and it would not refresh that login. The keychain item was about 20 KB, against a 4,095 byte limit. Each time the borrowed token expired, the gateway had no credentials. The gateway now has its own OAuth login at priority 0, with the borrowed login as a fallback at priority 1, and a manual login refresh returned status ok. A successful message exchange after the fix is not recorded.
 
 ## Impact
 
@@ -55,20 +55,20 @@ The gateway read its provider login from a keychain item that belonged to anothe
 
 ## Resolution and verification
 
-The gateway was given its own OAuth login at priority 0, and the borrowed login stays as a fallback at priority 1. A manual login refresh then returned status ok. The phone messaging channel needed no change.
+The gateway was given its own OAuth login at priority 0, and the borrowed login stays as a fallback at priority 1. A manual login refresh then returned status ok. A successful message exchange after the fix is not recorded. The phone messaging channel needed no change.
 
 The fallback has the same size problem, so it can help only while the other tool keeps it fresh. This follows from the cause and has not been tested.
 
 ## Corrective and preventive actions
 
-| Action | Type | Status | Verification |
-|---|---|---|---|
-| Give the gateway its own login, first in priority, with the borrowed login as fallback | Prevent | Done | Manual login refresh returned status ok |
-| Check the gateway's own login in the daily login self check | Detect | Open | Proposed in this report. The self check covers the other tool's session today |
+| Action | Owner | Type | Status | Verification |
+|---|---|---|---|---|
+| Give the gateway its own login, first in priority, with the borrowed login as fallback | Islam Elsayed | Prevent | Done | Manual login refresh returned status ok |
+| Check the gateway's own login in the daily login self check | Islam Elsayed | Detect | Open | Proposed in this report. The self check covers the other tool's session today |
 
 ## What I learned
 
 - Each service owns its credentials. A borrowed credential expires on the lender's schedule and is refreshed by the lender's code, and here the lender's extra tokens made it too large for the borrower to refresh.
 - A credential fix is tested through refresh, not first login. The borrowed login worked until it expired, and the fault only appeared at refresh, so the fix was verified with a refresh.
 
-Skills shown: OAuth credential management, token refresh, macOS keychain, per service credentials, credential failover ordering.
+Skills shown: OAuth credential management, token refresh, macOS keychain and per service credentials.

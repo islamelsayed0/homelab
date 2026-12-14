@@ -14,7 +14,7 @@
 
 ## Executive summary
 
-After the hardware move in [INC-002](../INC-002-hardware-migration-lost-secrets-and-backups/), the browser terminal on the control plane host exited with code 44 on every start for about 12 days. launchd, the macOS service supervisor, restarted it 96,499 times. The keychain item holding its login secret had not migrated. Nothing depended on the service, and no data was at risk. On 15 Nov a new secret was created and authentication was verified in both directions, on the host and over the overlay. Restart count monitoring and loud failure on missing secrets are the open controls.
+After the hardware move in [INC-002](../INC-002-hardware-migration-lost-secrets-and-backups/), the browser terminal on the control plane host exited with code 44 on every start for about 12 days. launchd, the macOS service supervisor, restarted it 96,499 times. The keychain item holding its login secret had not migrated. Nothing depended on the service, and no data was at risk. On 15 Nov a new secret was created, and authentication was checked on the host and over the overlay with correct, wrong and absent credentials. A full terminal session in a browser was not recorded. Restart count monitoring and loud failure on missing secrets are the open controls.
 
 ## Impact
 
@@ -54,7 +54,7 @@ The start script read the service's login secret from a keychain item. The hardw
 
 ## Resolution and verification
 
-On 15 Nov a new random 24 character secret was created in the active keychain and the service was restarted through launchd. Authentication was then tested in both directions, on the host itself and over the overlay:
+On 15 Nov a new random 24 character secret was created in the active keychain and the service was restarted through launchd. Authentication was then checked on the host itself and over the overlay, with correct, wrong and absent credentials:
 
 | Request | Expected | Result |
 |---|---|---|
@@ -66,17 +66,17 @@ Opening a full terminal session in a browser was left to the owner, and that res
 
 ## Corrective and preventive actions
 
-| Action | Type | Status | Verification |
-|---|---|---|---|
-| Create a new secret and restart the service | Mitigate | Done | 401 with no login and with a wrong password, 200 with the correct login, on the host and over the overlay |
-| Add restart counts to the weekly host health report | Detect | Open | Still listed as proposed on 28 Nov 2026 |
-| Make jobs fail loudly on missing secrets (roadmap item 4) | Detect | Open | None yet |
-| Replace the single keychain with a secrets vault (roadmap item 5) | Prevent | Open | None yet |
+| Action | Owner | Type | Status | Verification |
+|---|---|---|---|---|
+| Create a new secret and restart the service | Islam Elsayed | Mitigate | Done | 401 with no login and with a wrong password, 200 with the correct login, on the host and over the overlay |
+| Add restart counts to the weekly host health report | Islam Elsayed | Detect | Open | Still listed as proposed on 28 Nov 2026 |
+| Make jobs fail loudly on missing secrets (roadmap item 4) | Islam Elsayed | Detect | Open | None yet |
+| Replace the single keychain with a secrets vault (roadmap item 5) | Islam Elsayed | Prevent | Open | None yet |
 
 ## What I learned
 
 - A restart loop is not health. launchd restarted the terminal 96,499 times and nothing read the count, so the restart count and a repeated exit code need an alert of their own.
 - A dashboard is for diagnosis and an alert is for detection. A failure that only shows on a dashboard waits until someone needs the service.
-- An authentication fix is verified in both directions. A 200 with the right login proves little until no login and a wrong login both get 401.
+- An authentication fix is verified with bad credentials as well as good ones. A 200 with the right login proves little until no login and a wrong login both get 401.
 
 Skills shown: macOS launchd service supervision, exit code analysis, keychain secrets management, HTTP authentication testing.

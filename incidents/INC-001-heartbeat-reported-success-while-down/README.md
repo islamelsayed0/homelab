@@ -62,13 +62,13 @@ The placeholder was replaced with the real check in identifier. To verify the wh
 
 ## Corrective and preventive actions
 
-| Action | Type | Status | Verification |
-|---|---|---|---|
-| Replace the placeholder with the real check in identifier | Mitigate | Done | Heartbeat stopped on purpose; the alert arrived |
-| Test each monitor's alert path with a deliberate failure before counting it as working | Detect | In place | Applied to this heartbeat at the fix. No later test is recorded |
-| Validate any stored external identifier against the live service after writing it | Prevent | In place | No test recorded |
-| Make jobs fail loudly when a secret is missing or wrong (roadmap item 4) | Detect | Open | None yet |
-| Move secrets into a secrets vault (roadmap item 5) | Prevent | Open | None yet |
+| Action | Owner | Type | Status | Verification |
+|---|---|---|---|---|
+| Replace the placeholder with the real check in identifier | Islam Elsayed | Mitigate | Done | Heartbeat stopped on purpose; the alert arrived |
+| Test each monitor's alert path with a deliberate failure before counting it as working | Islam Elsayed | Detect | In place | Applied to this heartbeat at the fix. No later test is recorded |
+| Validate any stored external identifier against the live service after writing it | Islam Elsayed | Prevent | In place | No test recorded |
+| Make jobs fail loudly when a secret is missing or wrong (roadmap item 4) | Islam Elsayed | Detect | Open | None yet |
+| Move secrets into a secrets vault (roadmap item 5) | Islam Elsayed | Prevent | Open | None yet |
 
 ## What I learned
 
@@ -77,4 +77,4 @@ The placeholder was replaced with the real check in identifier. To verify the wh
 - A dead man switch alert means the check ins stopped. It does not prove the host died, so I check the sender and its stored credential alongside the host.
 - A stored value that points at an external service is checked against that service when it is written, not assumed correct. A placeholder and a real identifier look the same to the job that reads them.
 
-Skills shown: dead man switch monitoring, alert path testing, secrets management, scheduled job verification.
+Skills shown: dead man switch monitoring, alert path testing, credential validation, scheduled job verification.

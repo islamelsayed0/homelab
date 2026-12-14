@@ -19,7 +19,7 @@ From 21 Sep to 4 Oct 2026 the control plane host took no backups, because the ex
 ## Impact
 
 - Neither backup layer took a backup for 13 days, the window given in the backup notes.
-- No data loss is recorded. A file version that existed only inside the window has no backup.
+- No data loss is recorded. A file version created and then changed or deleted inside the window would be in neither backup layer. Whether any such version existed was not examined.
 - Five directories were outside the nightly restic set until 4 Oct, among them SSH keys, the chat gateway's scheduled jobs and one app's database. Time Machine copies the whole machine, so it was most likely their only backup (an inference from the backup configuration), and it was down too.
 
 ## Detection
@@ -69,15 +69,15 @@ A new watchdog runs daily at 07:30. It texts the phone only when the last succes
 
 ## Corrective and preventive actions
 
-| Action | Type | Status | Verification |
-|---|---|---|---|
-| Reconnect the drive and run catch up backups for both layers | Mitigate | Done | Restic and Time Machine caught up on 4 Oct |
-| Test a restore from restic | Process | Done | Two items restored; SQLite integrity check ok; jobs file parsed; `restic check` clean on 28 snapshots |
-| Add the five missing directories to the nightly restic set | Prevent | Done | The restore test pulled files from two of them |
-| Pin the backup host name and group retention by host | Prevent | In place | No later check recorded |
-| Text the phone when the last good backup is over 30 hours old or the last run failed | Detect | In place | Silent on 11 Dec 2026 after a good run. No deliberate failure test recorded |
-| Run a restore test every month | Process | Open | Done once, on 4 Oct 2026 |
-| Add a second physical backup medium and an off site copy with alerting (roadmap items 1 and 2) | Prevent | Open | Every backup is still on one drive |
+| Action | Owner | Type | Status | Verification |
+|---|---|---|---|---|
+| Reconnect the drive and run catch up backups for both layers | Islam Elsayed | Mitigate | Done | Restic and Time Machine caught up on 4 Oct |
+| Test a restore from restic | Islam Elsayed | Process | Done | Two items restored; SQLite integrity check ok; jobs file parsed; `restic check` clean on 28 snapshots |
+| Add the five missing directories to the nightly restic set | Islam Elsayed | Prevent | Done | The restore test pulled files from two of them |
+| Pin the backup host name and group retention by host | Islam Elsayed | Prevent | In place | No later check recorded |
+| Text the phone when the last good backup is over 30 hours old or the last run failed | Islam Elsayed | Detect | In place | Silent on 11 Dec 2026 after a good run. No deliberate failure test recorded |
+| Run a restore test every month | Islam Elsayed | Process | Open | Done once, on 4 Oct 2026 |
+| Add a second physical backup medium and an off site copy with alerting (roadmap items 1 and 2) | Islam Elsayed | Prevent | Open | Every backup is still on one drive |
 
 ## What I learned
 

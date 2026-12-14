@@ -12,7 +12,7 @@
 
 ## Summary
 
-For about 20 hours, the external dead man switch received no check ins from the control plane host (date not recorded, before 13 Aug 2026). It is the only monitor that keeps working if that host dies. A placeholder value sat in the credential store where the real check in identifier belonged. The heartbeat job posted to nothing and reported success on every run. The host stayed up, and no outage or data loss is recorded. The stored value was corrected and the alert path was tested by stopping the heartbeat on purpose, so the incident is resolved.
+On a date before 13 Aug 2026 (not recorded), the external dead man switch got no check ins from the control plane host for about 20 hours. A placeholder sat in the credential store where the real check in identifier belonged, so the heartbeat job posted to nothing and reported success on every run. The host stayed up and no outage or data loss is recorded; the stored value was corrected, a deliberate stop of the heartbeat produced an alert, and the incident is resolved.
 
 ## Impact
 

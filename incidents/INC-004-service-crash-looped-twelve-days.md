@@ -12,7 +12,7 @@
 
 ## Summary
 
-From 3 to 15 Nov 2026 the browser terminal on the control plane host refused connections. Its login secret was a keychain item that did not survive the hardware move in [INC-002](INC-002-migration-moved-everything-except-secrets.md). The start script could not read the secret and exited with code 44, the service supervisor started it again, and that repeated 96,499 times. Nothing else depended on the service. A new secret was created on 15 Nov, the login was tested, and the incident is resolved.
+From 3 to 15 Nov 2026 the browser terminal on the control plane host refused connections, because its login secret did not survive the hardware move in [INC-002](INC-002-migration-moved-everything-except-secrets.md). The start script exited with code 44 on every start and the supervisor restarted it 96,499 times, with no alert on that count recorded; nothing else depended on the service. A new secret was created and the login tested on 15 Nov, so the incident is resolved.
 
 ## Impact
 
@@ -25,7 +25,7 @@ From 3 to 15 Nov 2026 the browser terminal on the control plane host refused con
 
 The status dashboard listed the service as failing within days of the move, and it went on the open items list. It stayed there because nothing depended on it. On 13 Nov a migration status note listed setting the terminal's password as one of four tasks waiting for the owner at the machine. The fix came on 15 Nov, after the owner reported that the terminal was not working.
 
-No alert is recorded. Nothing counted restarts, so the loop raised no signal of its own.
+No alert is recorded. The supervisor counted the restarts, but nothing alerted on that count, so the loop raised no signal of its own.
 
 ## Timeline
 
@@ -45,7 +45,7 @@ The start script read the service's login secret from the keychain. The hardware
 ## Contributing factors
 
 1. The start script exited quietly on a missing secret.
-2. Nothing counted restarts, so 96,499 failed starts looked like a service under management.
+2. The supervisor counted the restarts, but nothing alerted on the count, so 96,499 failed starts looked like a service under management.
 3. The fix was queued for the owner to set a password at the machine. With no dependents, nothing raised its priority.
 
 ## Resolution

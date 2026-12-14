@@ -1,4 +1,4 @@
-# INC-005: Broadcast storm from a cabling loop
+# INC-005: An unseated uplink and a cabling loop found during setup
 
 | Field | Value |
 |---|---|
@@ -7,12 +7,12 @@
 | Severity | SEV3 |
 | Period | Not recorded. Before 13 Aug 2026, the date this incident was first published |
 | Duration | Not recorded |
-| Services affected | The wired segment during the first cabling of the managed switch. One machine got no address lease |
+| Services affected | One wired machine got no address lease. Broader impact not recorded |
 | Author | Islam Elsayed |
 
 ## Summary
 
-Before 13 Aug 2026 (exact date not recorded), during the first cabling of the managed switch, a machine came up with a self assigned link local address instead of a lease from the gateway. The investigation started on the gateway's DHCP configuration, which was the wrong place. There were two physical faults. An uplink cable was not fully seated, which explained the missing lease. A redundant cable run formed a loop between two switch ports, and it was found while tracing the first fault. The uplink was seated, the extra run removed and loop prevention enabled on the switch, so the incident is resolved. How much traffic the loop carried, and whether it affected other devices, was not recorded.
+Before 13 Aug 2026 (date not recorded), while the managed switch was first cabled, an unseated uplink left one machine without an address lease. Tracing that fault found a second one, a redundant cable run that formed a loop between two switch ports; how much traffic the loop carried, and whether it affected other devices, was not recorded. The uplink was seated, the extra run removed and loop prevention enabled on the switch, so the incident is resolved.
 
 ## Impact
 
@@ -39,10 +39,9 @@ No dates or times were recorded. The order of events is known.
 
 ## Root cause
 
-Two independent physical faults:
+The observed failure, the missing lease, came from the uplink toward the gateway. It was not fully seated, so the machine's DHCP request never reached the gateway.
 
-1. The uplink toward the gateway was not fully seated, so the machine's DHCP request never reached the gateway.
-2. A redundant run connected two ports on the same switch. A switch floods broadcast frames, and frames for unknown destinations, out of every port. In a loop those frames come back and are flooded again, multiplying until they saturate the segment. Loop prevention was not enabled yet, so nothing blocked the second path.
+The tracing also found a second, independent fault. A redundant run connected two ports on the same switch, and loop prevention was not enabled yet, so nothing blocked the second path. A switch floods broadcast frames, and frames for unknown destinations, out of every port. In a loop those frames come back and are flooded again, and they can multiply until they saturate the segment. Whether that happened here was not measured.
 
 ## Contributing factors
 
@@ -70,7 +69,7 @@ The uplink was seated fully and the redundant run removed. Loop prevention was e
 |---|---|---|---|
 | Seat the uplink and remove the redundant run | Mitigate | In place | Not recorded |
 | Enable loop prevention on the switch | Prevent | In place | Recorded as on in the 28 Nov 2026 inventory, as reported by the owner |
-| Label cables at both ends | Prevent | In place | Not recorded. A 28 Nov 2026 review still proposed labeling cables, so the current state is unclear |
+| Confirm cable labels and label any missing ends | Prevent | Open | The README says labels were added, but a 28 Nov 2026 review still proposed the work |
 | Seat and check one cable fully before handling the next | Prevent | In place | Not recorded |
 
 ## Open questions

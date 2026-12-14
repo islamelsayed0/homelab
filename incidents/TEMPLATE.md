@@ -20,7 +20,7 @@ How to use this template
 | Field | Value |
 |---|---|
 | ID | INC-NNN |
-| Status | Resolved or Mitigated |
+| Status | Resolved, Mitigated or Open |
 | Severity | SEV1, SEV2 or SEV3 (scale in [README.md](README.md#severity-scale)) |
 | Period | 3 Nov 2026 12:00 to 3 Nov 2026 14:30 (US Eastern), or the dates known and "times not recorded" |
 | Duration | Measured value, or Not recorded |
@@ -29,7 +29,7 @@ How to use this template
 
 ## Summary
 
-Two to four sentences: what failed, the window, how much was affected (as a number), the cause, and whether it is fixed.
+Two or three sentences: what failed, the window, how much was affected (as a number), the cause, and whether it is fixed.
 
 ## Impact
 

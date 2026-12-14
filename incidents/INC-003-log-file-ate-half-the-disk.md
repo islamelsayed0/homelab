@@ -1,4 +1,4 @@
-# INC-003: A log file that ate half the disk
+# INC-003: An uncapped metrics log reached 26 GB
 
 | Field | Value |
 |---|---|
@@ -12,14 +12,14 @@
 
 ## Summary
 
-On 1 Nov 2026, during a disk cleanup before the hardware move, a 26 GB log file was found on the control plane host. It belonged to the metrics agent (Netdata). Free space had fallen by roughly half with no new workload. One of the agent's collector plugins was logging a permission error about a thousand times a second, and the log had no rotation and no size cap. The file was truncated and that log output turned off; no outage is recorded. Status is Mitigated: rotation and size caps are still missing, and the cause of the permission error is not recorded.
+On 1 Nov 2026, during a disk cleanup before the hardware move, a 26 GB metrics agent (Netdata) log was found on the control plane host. Its `apps.plugin` collector was logging a permission error about a thousand times a second, into a log with no rotation and no size cap; why the permission was missing is not recorded. The file was truncated and that log output turned off, with no outage recorded; rotation and size caps are still missing, so the status is Mitigated.
 
 ## Impact
 
 - One log file held 26 GB of the control plane host's disk.
 - Free space had fallen by roughly half. Before the cleanup the host had 49.5 GB free; after it, 112.4 GB. The log was 26 GB of the roughly 63 GB freed. The rest came from caches, local language models, old downloads and local Time Machine snapshots.
 - No outage and no data loss are recorded.
-- The host runs the monitoring stack, the agent runtime and the backups. A full disk there would have hit all of them at once; that did not happen.
+- The host runs the monitoring stack, the agent runtime and the backups. A full disk could have affected all of them at once; this incident did not reach that point.
 
 ## Detection
 
@@ -61,7 +61,7 @@ The log file was truncated, and the agent's collector and access log output were
 
 - No alert is recorded. A person noticed the free space.
 - The first search went to caches and downloads.
-- The fix turns the log off instead of bounding it. If that plugin hits a new error, it will now leave no trace in the log.
+- The fix turns the log off instead of bounding it. A future collector error may leave no record in this log.
 
 ## Where we got lucky
 
@@ -71,7 +71,7 @@ The disk was being cleaned for an unrelated reason, the hardware move, and that 
 
 | Action | Type | Status | Verification |
 |---|---|---|---|
-| Truncate the log and turn off its collector and access log output | Mitigate | Done | Agent restarted; dashboard checked |
+| Truncate the log and turn off its collector and access log output | Mitigate | In place | Agent restarted and dashboard checked. No later check of the log size is recorded |
 | Flag any log directory over 2 GB in the weekly host health report | Detect | In place | Not recorded |
 | Add log rotation and hard size caps (roadmap item 4) | Prevent | Open | Still listed as proposed in a 28 Nov 2026 review |
 | Centralise log aggregation (roadmap item 8) | Detect | Open | None yet |

@@ -12,7 +12,7 @@
 
 ## Summary
 
-On 3 Nov 2026 the control plane host moved to new hardware, restored from a Time Machine backup with the operating system's migration tool. Every file came back, but the login keychain was restored as a renamed file locked with the old host's password, so services found none of their secrets. The heartbeat went silent, the vault backup failed from 3 to 7 Nov and the host backup from 4 to 9 Nov. Both restic repositories were recreated with new passwords, and their history from before the move can no longer be read. The heartbeat and both backups worked again by 13 Nov; the browser terminal stayed down until 15 Nov ([INC-004](INC-004-service-crash-looped-twelve-days.md)).
+On 3 Nov 2026 the control plane host moved to new hardware, and its login keychain came back locked, so services found none of their secrets. The heartbeat went silent, the vault backup failed from 3 to 7 Nov and the host backup from 4 to 9 Nov; the old vault repository was deleted, so its history is lost, and the old host repository cannot be read with the credentials available. By 15 Nov every affected service worked again, the browser terminal last ([INC-004](INC-004-service-crash-looped-twelve-days.md)), except one chat integration that was taken out of service.
 
 ## Impact
 
@@ -20,7 +20,7 @@ On 3 Nov 2026 the control plane host moved to new hardware, restored from a Time
 |---|---|
 | Vault backup (restic, hourly) | Failed every hour from 3 Nov until a new repository took its first snapshot at 11:42 on 7 Nov. |
 | Host backup (restic, nightly) | Failed every night from 4 to 9 Nov, six nights. A new repository was created on 9 Nov. |
-| Backup history | The old passwords for both restic repositories are lost. The old vault repository was deleted. The old host repository is kept but cannot be read. |
+| Backup history | The old vault repository was deleted and its password is lost, so its history is lost. The old host repository is kept, but its password is lost and it cannot be read with the credentials available. Recovery through the renamed old keychain has not been tried. |
 | Remaining backup copy | Time Machine kept running throughout, so one copy existed. It is on the same physical drive as both restic repositories. |
 | Monitoring | The dead man switch reported the host down while it was up. How long the heartbeat stayed silent is not recorded. |
 | Overlay address | The host came back with a new overlay address. Services bound to the old address crashed on start. |
@@ -29,7 +29,7 @@ On 3 Nov 2026 the control plane host moved to new hardware, restored from a Time
 | Browser terminal | Down until 15 Nov. See [INC-004](INC-004-service-crash-looped-twelve-days.md). |
 | Chat integration | Lost its secret and was taken out of service. It was not repaired. |
 
-Every file on the host came back. The data lost was backup history. The backup figures come from the job failures recorded in the change log and migration notes.
+Every file on the host came back. The data lost was the old vault repository's history. The backup figures come from the job failures recorded in the change log and migration notes.
 
 ## Detection
 
@@ -48,11 +48,12 @@ All dates 2026, US Eastern (EST). Times of day were not recorded except where sh
 | 3 Nov | New host restored from that backup with the migration tool. Old host kept untouched as rollback. The hourly vault backup starts failing. The messaging channel rejects the owner, and the sender is approved again the same day. |
 | 3 Nov onward | Old overlay address replaced in launch configurations, dashboards, the metrics agent configuration and seven uptime monitors. Remote login and screen sharing turned on. Overlay publishing restored. |
 | 4 Nov | First failed nightly host backup. |
-| 7 Nov | Vault backup failure found during a manual check. New vault repository created; first snapshot at 11:42. A monitor push URL still on the old address is fixed. |
+| 7 Nov | Vault backup failure found during a manual check. New vault repository created; first snapshot at 11:42. A monitor push URL still on the old address is fixed. The chat integration is taken out of service. |
 | 9 Nov | New host backup repository created. Two snapshots taken; integrity check clean. |
 | By 13 Nov | Heartbeat check in URL and backup password restored in the active keychain. |
 | 15 Nov | Browser terminal fixed ([INC-004](INC-004-service-crash-looped-twelve-days.md)). |
-| 17 Nov | After the incident: old host wiped. |
+
+The old host stayed in place as rollback until 17 Nov, two days after this period, and was then wiped.
 
 ## Root cause
 
@@ -64,7 +65,6 @@ The migration tool restored the old login keychain under a renamed file, locked 
 2. The checklist named that one backup password. It did not name the host backup password, the heartbeat URL or any other service secret.
 3. Scripts that read a secret exited quietly when it was missing.
 4. Several services were bound to the overlay address, not to a name.
-5. Privacy permissions, remote login, screen sharing and the messaging sender list were not on the checklist.
 
 ## Resolution
 
@@ -80,7 +80,7 @@ Missing secrets were recreated in the active keychain and permissions were grant
 ## What went poorly
 
 - Each missing piece surfaced as a separate failure, over about a week.
-- The restic history from before the move is lost.
+- The vault backup history from before the move is lost, and the host backup history cannot be read with the credentials available.
 - The host backup failed for six nights before it was fixed.
 - The vault backup failure was found by hand, about four days in.
 - The first alert was read as a network hiccup.
@@ -90,7 +90,8 @@ Missing secrets were recreated in the active keychain and permissions were grant
 
 | Action | Type | Status | Verification |
 |---|---|---|---|
-| Recreate service secrets in the active keychain and restart affected services | Mitigate | Done | Heartbeat reached the external service; a backup ran to completion; the new host repository passed an integrity check on 9 Nov |
+| Restore the heartbeat URL and set new passwords for both backup jobs in the active keychain | Mitigate | Done | Heartbeat reached the external service; a backup ran to completion; the new host repository passed an integrity check on 9 Nov |
+| Take the chat integration out of service | Mitigate | In place | Recorded as removed on 7 Nov in the inventory. No check is recorded |
 | Run a daily login self check before the morning scheduled jobs | Detect | In place | Runs daily. No deliberate failure test is recorded |
 | Add a post migration checklist to the README troubleshooting playbook | Prevent | Done | Published in the README. Not yet used on a migration |
 | Turn the checklist into a tested runbook, with a restore test from both backup tools (roadmap item 3) | Prevent | Open | None yet |
@@ -108,4 +109,4 @@ Missing secrets were recreated in the active keychain and permissions were grant
 ## Lessons
 
 - Restoring a host from backup brought back every file and none of its operational identity. Keychain access, privacy permissions, the overlay address, overlay publishing and remote access were each rebuilt by hand, one failure at a time.
-- One keychain held the secrets for both monitoring and backup, so one restore problem took out both. Services bound to an address broke the same day the address changed; binding them to a name would have avoided that.
+- One keychain held the secrets for both monitoring and backup, so one restore problem took out both. Services bound to an address broke the same day the address changed. Binding them to a stable name could avoid that, but it has not been tested here.

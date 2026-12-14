@@ -5,7 +5,7 @@
 | State as of | 13 Dec 2026 |
 | Scope | Network, compute, observability, automation and security controls of the home lab |
 | Owner | Islam Elsayed |
-| Related | [Incidents](../incidents/README.md), [monthly reviews](../monthly/README.md), [engineering journal](../journal/README.md), [troubleshooting guide](troubleshooting.md) |
+| Related | [Incident reports](../incident-reports/README.md), [monthly reports](../monthly-reports/README.md), [engineering journal](../journal/README.md) |
 
 ## Contents
 
@@ -18,13 +18,14 @@
 - [Design decisions](#design-decisions)
 - [Roadmap](#roadmap)
 - [Change history](#change-history)
+- [Troubleshooting guide](#troubleshooting-guide)
 - [Scope of this document](#scope-of-this-document)
 
 ## Overview
 
-The lab runs on two hosts behind a UniFi network on a 5 Gbps fiber plan. A Proxmox VE node runs three guests: a Rocky Linux administration practice environment, Home Assistant OS for the house, and a Docker host. A Mac mini with 32 GB of memory is the control plane host: it runs metrics, uptime checks, a custom security collector, backups, a scheduled automation runtime and a knowledge vault. The design is four layers ordered by blast radius, and anything the household depends on (internet, wireless, home automation, cameras) is treated as production with planned changes and a rollback path. Remote administration and dashboards use a private overlay network, and the only monitor that watches the control plane host from outside is an external dead man switch.
+The lab runs on two hosts behind a UniFi network on 5 Gbps symmetric fiber. A Proxmox VE node runs three guests: a Rocky Linux administration practice environment, Home Assistant OS for the house, and a Docker host. A Mac mini with 32 GB of memory is the control plane host: it runs metrics, uptime checks, a custom security collector, backups, a scheduled automation runtime and a knowledge vault. The design is four layers ordered by blast radius, and anything the household depends on (internet, wireless, home automation, cameras) is treated as production with planned changes and a rollback path. Remote administration and dashboards use a private overlay network, and the only monitor that watches the control plane host from outside is an external dead man switch.
 
-![Home lab architecture in four layers](../diagrams/architecture_layers.svg)
+![Home lab architecture in four layers](diagrams/architecture_layers.svg)
 
 | Layer | Contents | If it fails |
 |---|---|---|
@@ -35,11 +36,11 @@ The lab runs on two hosts behind a UniFi network on a 5 Gbps fiber plan. A Proxm
 
 ## Physical and network
 
-![Network and service topology](../diagrams/network_topology.svg)
+![Network and service topology](diagrams/network_topology.svg)
 
 | Component | Current state |
 |---|---|
-| Internet service | Fiber on a 5 Gbps plan, installed 23 to 25 Sep 2026 in place of the earlier 1 Gbps service. The ISP's optical terminal is the handoff |
+| Internet service | 5 Gbps symmetric fiber, installed 23 to 25 Sep 2026 in place of the earlier 1 Gbps service. The ISP's optical terminal is the handoff |
 | Gateway | A UniFi cloud gateway does routing, DHCP and NAT and runs the network controller. It entered service in November 2026. The exact cutover date is not recorded |
 | Switching | Two UniFi switches, one of them with 2.5 GbE ports. On 11 Dec 2026 every device on the earlier 16 port managed gigabit switch moved to the second UniFi switch, so the earlier switch no longer carries any device |
 | Wireless | Two UniFi access points managed by the same controller: a wired primary, and a mesh unit on a wireless uplink added 22 Nov 2026 to reach the doorbell. The primary entered service in November 2026 |
@@ -65,7 +66,7 @@ The gateway, switches and access points are one vendor's platform, managed from 
 
 Proxmox snapshots protect against a bad change, not against a failed disk, so they are not counted as backups.
 
-The control plane host moved from 16 GB to 32 GB hardware on 3 Nov 2026 through a Time Machine migration with the operating system's migration tool. The old host was kept as a rollback path until it was recorded as wiped on 17 Nov. What the move did not carry over (secrets, permissions, publishing rules) is written up in [INC-002](../incidents/INC-002-hardware-migration-lost-secrets-and-backups/), and the checklist it produced is in the [troubleshooting guide](troubleshooting.md#after-moving-a-host-to-new-hardware).
+The control plane host moved from 16 GB to 32 GB hardware on 3 Nov 2026 through a Time Machine migration with the operating system's migration tool. The old host was kept as a rollback path until it was recorded as wiped on 17 Nov. What the move did not carry over (secrets, permissions, publishing rules) is written up in [INC-002](../incident-reports/INC-002-hardware-migration-lost-secrets-and-backups/), and the checklist it produced is in the [troubleshooting guide](#after-moving-a-host-to-new-hardware).
 
 ## Observability and operations
 
@@ -82,7 +83,7 @@ The control plane host moved from 16 GB to 32 GB hardware on 3 Nov 2026 through 
 
 ### Dead man switch
 
-Monitoring that runs on the host it monitors cannot report that host's death. The control plane host checks in with a hosted dead man switch every 5 minutes, and when the check ins stop, the service alerts by email from outside the lab. It is the only monitor that survives the control plane host failing. The reverse case is covered in [INC-001](../incidents/INC-001-heartbeat-reported-success-while-down/): a monitor is counted as working only after a deliberate failure has fired its alert.
+Monitoring that runs on the host it monitors cannot report that host's death. The control plane host checks in with a hosted dead man switch every 5 minutes, and when the check ins stop, the service alerts by email from outside the lab. It is the only monitor that survives the control plane host failing. The reverse case is covered in [INC-001](../incident-reports/INC-001-heartbeat-reported-success-while-down/): a monitor is counted as working only after a deliberate failure has fired its alert.
 
 ### Backups
 
@@ -97,7 +98,7 @@ A restore test on 4 Oct 2026 restored a database and a job file from a snapshot.
 
 ### Alert routing
 
-Backup, security and login alerts go to the phone, a routing rule that came out of [INC-007](../incidents/INC-007-backups-stopped-13-days-unmonitored-alerts/), where backup failure alerts went only to a chat channel that was not monitored.
+Backup, security and login alerts go to the phone, a routing rule that came out of [INC-007](../incident-reports/INC-007-backups-stopped-13-days-unmonitored-alerts/), where backup failure alerts went only to a chat channel that was not monitored.
 
 | Condition | Detected by | Delivered to | Timing |
 |---|---|---|---|
@@ -112,13 +113,13 @@ A noise filter keeps routine operating system port activity off the phone. That 
 
 ### Certificate auto renewal
 
-The web console's TLS certificate renews on its own. A daily job at 04:15 renews it when 21 days or fewer remain, checks that the key matches the certificate, keeps the previous pair, restarts the console and confirms the console serves the new certificate. It is silent unless it needs attention. It replaced a manual step after [INC-008](../incidents/INC-008-expired-tls-certificate-blocked-browsers-for-a-week/). The current certificate runs to 2 Feb 2027.
+The web console's TLS certificate renews on its own. A daily job at 04:15 renews it when 21 days or fewer remain, checks that the key matches the certificate, keeps the previous pair, restarts the console and confirms the console serves the new certificate. It is silent unless it needs attention. It replaced a manual step after [INC-008](../incident-reports/INC-008-expired-tls-certificate-blocked-browsers-for-a-week/). The current certificate runs to 2 Feb 2027.
 
 ## Automation and agent layer
 
 ### Scheduled automation runtime
 
-One runtime on the control plane host owns all scheduled and unattended work: morning briefings, an inbox watch, the daily login self check, the backup watchdog, the security watch, certificate renewal and the weekly host health report. It delivers to the phone by text message. Since 7 Dec 2026 it signs in with its own login, with a borrowed login kept only as an ordered fallback ([INC-009](../incidents/INC-009-chat-gateway-auth-failed-on-borrowed-login/)). Since 10 Dec 2026 it fails over to a second model provider when the first provider's usage limit runs out.
+One runtime on the control plane host owns all scheduled and unattended work: morning briefings, an inbox watch, the daily login self check, the backup watchdog, the security watch, certificate renewal and the weekly host health report. It delivers to the phone by text message. Since 7 Dec 2026 it signs in with its own login, with a borrowed login kept only as an ordered fallback ([INC-009](../incident-reports/INC-009-chat-gateway-auth-failed-on-borrowed-login/)). Since 10 Dec 2026 it fails over to a second model provider when the first provider's usage limit runs out.
 
 A private web console in front of the runtime shows what the scheduled jobs did, what failed, and what an agent is asking permission to do. It has no agent of its own, so there is still one scheduler and one set of credentials.
 
@@ -183,13 +184,13 @@ Each entry records the decision, the context it was made in, and its consequence
 ### ADR-005: Two backup tools, judged by freshness
 
 - Decision: Time Machine covers the whole host hourly, and restic covers critical files with explicit retention. A watchdog alerts on the age of the last good backup, not on the exit code of the last run.
-- Context: backups stopped for 13 days in [INC-007](../incidents/INC-007-backups-stopped-13-days-unmonitored-alerts/) while their failure alerts went to a chat channel that was not monitored.
+- Context: backups stopped for 13 days in [INC-007](../incident-reports/INC-007-backups-stopped-13-days-unmonitored-alerts/) while their failure alerts went to a chat channel that was not monitored.
 - Consequence: a job that never runs is caught at the first daily check after the last good backup passes 30 hours. The restore test on 4 Oct 2026 showed the restic backups can be read back.
 
 ### ADR-006: Each service owns its credentials
 
 - Decision: each service holds its own login instead of borrowing another tool's, and the operating system keychain is the target store for service secrets.
-- Context: a borrowed login stored in a 20 KB keychain item could not be refreshed ([INC-009](../incidents/INC-009-chat-gateway-auth-failed-on-borrowed-login/)), and a hardware move restored files without usable secrets ([INC-002](../incidents/INC-002-hardware-migration-lost-secrets-and-backups/)).
+- Context: a borrowed login stored in a 20 KB keychain item could not be refreshed ([INC-009](../incident-reports/INC-009-chat-gateway-auth-failed-on-borrowed-login/)), and a hardware move restored files without usable secrets ([INC-002](../incident-reports/INC-002-hardware-migration-lost-secrets-and-backups/)).
 - Consequence: one expiring credential no longer stops an unrelated service. Secrets now have their own migration step in the checklist. A secrets vault is roadmap item 5.
 
 ### ADR-007: Builder and reviewer are different models, and a human merges
@@ -207,7 +208,7 @@ Each entry records the decision, the context it was made in, and its consequence
 ### ADR-009: Automate certificate renewal and verify the served certificate
 
 - Decision: renew the web console certificate daily when 21 days or fewer remain, and confirm the console serves the new one.
-- Context: a manual renewal step with no expiry alert let the certificate lapse for a week ([INC-008](../incidents/INC-008-expired-tls-certificate-blocked-browsers-for-a-week/)).
+- Context: a manual renewal step with no expiry alert let the certificate lapse for a week ([INC-008](../incident-reports/INC-008-expired-tls-certificate-blocked-browsers-for-a-week/)).
 - Consequence: renewal no longer depends on memory. An expiry check that does not depend on the renewal job is still open in the incident report.
 
 ## Roadmap
@@ -233,8 +234,8 @@ Ordered by value delivered. The numbers are stable: incident reports and monthly
 | Date | Change |
 |---|---|
 | 13 Aug 2026 | Four layer architecture published, with the overlay administration model, the external dead man switch and a 16 port managed gigabit switch with loop prevention on |
-| 8 to 9 Sep 2026 | 5 Gbps fiber plan chosen (owner reported) |
-| 23 to 25 Sep 2026 | 5 Gbps fiber installed, replacing the 1 Gbps service (owner reported) |
+| 8 to 9 Sep 2026 | 5 Gbps symmetric fiber plan chosen (owner reported) |
+| 23 to 25 Sep 2026 | 5 Gbps symmetric fiber installed, replacing the 1 Gbps service (owner reported) |
 | 4 Oct 2026 | Daily backup freshness watchdog added. Five directories added to the nightly restic set, host name pinned, retention grouped by host. Restore test passed. An older automation runtime's briefings and failing nightly upload retired |
 | 4 to 6 Oct 2026 | Overlay device collection fixed in the security collector. Port snapshot retention cut to 30 days. About 22 GB excluded from Time Machine |
 | 6 Oct 2026 | Collector alerts forwarded to the phone every 15 minutes with a noise filter. Operations docs started |
@@ -255,6 +256,47 @@ Ordered by value delivered. The numbers are stable: incident reports and monthly
 | 11 Dec 2026 | All devices moved from the 16 port managed switch to a second UniFi switch |
 
 Dates are US Eastern. The day by day record is the [engineering journal](../journal/2026.md).
+
+## Troubleshooting guide
+
+Condensed from incidents in this lab.
+
+### Wired throughput drops on a single machine
+
+1. Confirm the negotiated link speed at the operating system level before testing anything else. A port that negotiated at 100 Mbps looks exactly like a slow internet connection.
+2. Pause background updaters and game launchers, then test three times against the same server. One test against one server is noise.
+3. Move the machine to a different switch port. A faulty port, cable or duplex setting is common and cheap to rule out.
+4. Test directly into the gateway. If direct is fast and switched is slow, the problem is the switch, its uplink or the cable to it.
+5. Connected devices do not divide bandwidth equally. Only active traffic uses it.
+
+### A machine feels sluggish during large downloads
+
+1. Check disk active time before blaming the network or memory. Sustained 100 percent disk use is the usual cause during install and decompression.
+2. Memory at 70 to 75 percent is not a problem by itself. Look for paging, not for a high percentage.
+
+### A virtual machine will not start
+
+1. Check host storage capacity first. Accumulated snapshots filling the volume is the most common cause on a single node.
+2. Roll back to the last known good snapshot rather than debugging live, then investigate the failed state from a copy.
+3. If the host filesystem is suspect after an unclean shutdown, stop writing to it and restore rather than repairing in place.
+
+### Alerts have gone quiet
+
+1. Silence is ambiguous. It means either nothing is wrong or the monitoring host is dead.
+2. The external dead man switch settles it. If it has not fired, the host is alive and the silence is real.
+3. Test the alert delivery path on a schedule. An alert path that has never fired is an assumption.
+4. The inverse matters too: the dead man switch firing does not prove the host is dead. Twice the host was healthy and the check in itself was broken ([INC-001](../incident-reports/INC-001-heartbeat-reported-success-while-down/), [INC-002](../incident-reports/INC-002-hardware-migration-lost-secrets-and-backups/)). Check the heartbeat job and its stored credential before chasing the host.
+
+### After moving a host to new hardware
+
+This checklist came out of [INC-002](../incident-reports/INC-002-hardware-migration-lost-secrets-and-backups/). A migration tool restores files, not operational identity.
+
+1. Confirm the keychain the services read is the active one, and that each service secret is present.
+2. Grant the privacy permissions again: screen recording, accessibility, files and folders, full disk access.
+3. Check the overlay address. Anything bound to the old one crashes on start.
+4. Restore the overlay publishing rules and the remote access settings.
+5. Sign in again with every scheduled tool, then verify its next run succeeds. A scheduled entry alone is not proof.
+6. Confirm the external heartbeat arrives and a backup completes end to end before retiring the old host.
 
 ## Scope of this document
 

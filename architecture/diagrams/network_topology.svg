@@ -17,7 +17,7 @@
   <!-- Internet and gateway -->
   <rect x="30" y="86" width="240" height="46" rx="7" fill="#3D4650"/>
   <text x="48" y="106" class="bx">Fiber service</text>
-  <text x="48" y="123" class="bs">5 Gbps plan, optical terminal handoff</text>
+  <text x="48" y="123" class="bs">5 Gbps symmetric, ONT handoff</text>
 
   <rect x="30" y="164" width="240" height="58" rx="7" fill="#B5622F"/>
   <text x="48" y="185" class="bx">UniFi gateway</text>

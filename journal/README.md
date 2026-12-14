@@ -1,6 +1,6 @@
 # Engineering journal
 
-A dated log of changes and findings in the lab, newest first, one line each. It is the raw record behind the [monthly reviews](../monthly/README.md) and the [incident reports](../incidents/README.md).
+A dated log of changes and findings in the lab, newest first, one line each. It is the raw record behind the [monthly reviews](../monthly-reports/README.md) and the [incident reports](../incident-reports/README.md).
 
 - [2026](2026.md)
 

@@ -3,7 +3,7 @@
 <!--
 How to use this template
 
-- Copy this file to INC-NNN-short-slug/README.md. The folder slug, the H1, the index row and any external link text must match. Add a row to the index table in README.md in this folder, which is the only incidents table, and update Program at a glance and Themes.
+- Copy this file to INC-NNN-short-slug/README.md. The folder slug, the H1, the index row and any external link text must match. Add a row to the index table in README.md in this folder, which is the only incident table, and update Program at a glance and Themes.
 - Build the timeline from records before writing any prose. Keep a private sources file (claim, source) and the open questions list outside this repository.
 - Write the Executive summary last. It names the failure, the scale as a sourced number, the cause and the durable fix.
 - Write in the past tense. Use roles ("the owner", "the control plane host"), never names, and never name a person as a cause. State gaps as system conditions paired with the control that now covers them.

@@ -1,8 +1,8 @@
-# Incidents
+# Incident reports
 
 Ten failures in this home lab, found up to 10 Dec 2026, led to 15 preventive or detective controls that are done or in place. Each has its own report in one format: header table, executive summary, impact, detection, timeline, root cause analysis, contributing factors, resolution and verification, corrective and preventive actions, and what I learned. The reports are written from the change log, backup notes, security notes and alerts kept at the time. They keep observed facts, calculated figures, inferences and unknowns apart, and a time, number or cause that was not recorded is marked "Not recorded".
 
-Each [monthly operations review](../monthly/README.md) names one of these as its incident of the month, and the [engineering journal](../journal/README.md) holds the dated log of changes and findings around them.
+Each [monthly operations review](../monthly-reports/README.md) names one of these as its incident of the month, and the [engineering journal](../journal/README.md) holds the dated log of changes and findings around them.
 
 ## Index
 

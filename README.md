@@ -1,17 +1,19 @@
 # Home lab
 
-A two host home lab run like a small production environment. A Proxmox VE node runs a Rocky Linux administration practice environment, Home Assistant OS and a Docker host. A separate control plane host runs metrics, uptime checks, a custom security collector, restic and Time Machine backups, scheduled automation and a knowledge vault. The network is UniFi on a 5 Gbps fiber plan. Remote administration and dashboards use a private overlay network, and no gateway ports are forwarded. Anything the household depends on is treated as production. This repository records how the lab is built and how it is run: the architecture, every incident with its root cause, a monthly operations review and a dated engineering log.
-
-![Home lab architecture in four layers](diagrams/architecture_layers.svg)
+A two host home lab run like a small production environment. A Proxmox VE node runs a Rocky Linux administration practice environment, Home Assistant OS and a Docker host. A separate control plane host runs metrics, uptime checks, a custom security collector, restic and Time Machine backups, scheduled automation and a knowledge vault. The network is UniFi on 5 Gbps symmetric fiber, remote administration goes over a private overlay network, and no gateway ports are forwarded. Anything the household depends on is treated as production.
 
 ## Start here
 
 | Section | What it holds |
 |---|---|
-| [architecture/](architecture/README.md) | Current architecture as of December 2026: network, compute, observability, automation, security model, design decisions, roadmap and change history. Also a [troubleshooting guide](architecture/troubleshooting.md) |
-| [incidents/](incidents/README.md) | Ten incident reports in one format, with a severity scale, the index table and recurring themes |
-| [monthly/](monthly/README.md) | One operations review per month, from August 2026, each naming its incident of the month |
-| [journal/](journal/README.md) | The dated engineering log behind the reports and reviews, one line per change |
+| [Architecture](architecture/README.md) | Current design as of December 2026, with diagrams, design decisions, roadmap and troubleshooting guide |
+| [Incident reports](incident-reports/README.md) | Ten blameless reports in one format, with the index, severity scale and recurring themes |
+| [Monthly reports](monthly-reports/README.md) | One operations review per month since August 2026, each naming its incident of the month |
+| [Journal](journal/README.md) | The dated engineering log behind the reports, one line per change |
+
+## About
+
+Built and run by Islam Elsayed, an IT specialist who manages more than 1,000 endpoints in his day job.
 
 ## What this demonstrates
 
@@ -28,8 +30,4 @@ A two host home lab run like a small production environment. A Proxmox VE node r
 
 ## License
 
-This work, meaning the written documentation and the diagrams, is licensed under the [Creative Commons Attribution 4.0 International License](https://creativecommons.org/licenses/by/4.0/) (CC BY 4.0). The full legal text is in [LICENSE](LICENSE).
-
-Suggested attribution:
-
-> "Home Lab" by Islam Elsayed, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The documentation and diagrams are licensed under [CC BY 4.0](LICENSE).

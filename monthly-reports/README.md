@@ -1,6 +1,6 @@
 # Monthly reports
 
-One short review per month, published on the 1st for the month that ended. Each one opens with three lines (the win, the incident, the result) and a scorecard of uptime, backups, restore tests, incidents and changes, then links the incident of the month to its full write up in [incident reports](../incident-reports/README.md). Scorecard figures come from the uptime monitor's daily records, the nightly backup logs and the change log; a cell with nothing behind it says "No data". August to December 2026 were written in December 2026 from notes kept at the time, and December runs to 13 Dec.
+One short review per month, published on the 1st for the month that ended. Each one opens with three lines (the win, the incident, the result) and a scorecard of uptime, backups, restore tests, incidents and changes, then links the incident of the month to its full write up in [incident reports](../incident-reports/README.md). Scorecard figures come from the uptime monitor's daily records, the nightly backup logs and the change log; a cell with nothing behind it says "No data". Backup nights count nights that have a log. Incidents are filed under the month they were found. Change log entries are a raw count of dated lines, which can include checks that changed nothing and work outside the lab. August to December 2026 were written in December 2026 from notes kept at the time, and December runs to 13 Dec.
 
 | Month | Headline | Incident of the month |
 |---|---|---|

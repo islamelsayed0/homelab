@@ -63,19 +63,18 @@
   <path class="wire" d="M150,552 L310,552"/>
 
   <!-- Proxmox node -->
-  <rect x="310" y="676" width="350" height="122" rx="8" fill="#2F6FB5"/>
+  <rect x="310" y="676" width="350" height="100" rx="8" fill="#2F6FB5"/>
   <text x="328" y="699" class="bx">Proxmox VE node</text>
   <text x="328" y="720" class="svc">VM: Rocky Linux, Linux administration practice</text>
   <text x="328" y="740" class="svc">VM: Home Assistant OS, smart home control</text>
   <text x="328" y="760" class="svc">VM: Docker host, container workloads</text>
-  <text x="328" y="784" class="svc">All guests snapshotted at known good states</text>
   <path class="wire" d="M150,737 L310,737"/>
 
   <!-- Overlay -->
   <rect x="700" y="254" width="234" height="66" rx="7" fill="#3D4650" stroke="#8B949E" stroke-width="1"/>
   <text x="716" y="275" class="bx">Tailscale overlay</text>
-  <text x="716" y="292" class="bs">the only remote access path</text>
-  <text x="716" y="308" class="bs">no inbound port forwarding</text>
+  <text x="716" y="292" class="bs">private administration path</text>
+  <text x="716" y="308" class="bs">no forwarded gateway ports</text>
   <path class="dash" d="M700,300 C630,312 610,400 610,446"/>
 
   <!-- External dead man switch -->
@@ -86,7 +85,7 @@
 
   <!-- Backup drive -->
   <rect x="700" y="560" width="234" height="52" rx="7" fill="#3D4650" stroke="#8B949E" stroke-width="1"/>
-  <text x="716" y="581" class="bx">External SSD</text>
+  <text x="716" y="581" class="bx">Local backup target</text>
   <text x="716" y="599" class="bs">Time Machine and restic</text>
   <path class="wire" d="M660,586 L700,586"/>
 

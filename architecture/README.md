@@ -22,7 +22,7 @@
 
 ## Overview
 
-The lab runs on two hosts behind a UniFi network on a 5 Gbps fiber plan. A Proxmox VE node runs three guests: a Rocky Linux administration practice environment, Home Assistant OS for the house, and a Docker host. A Mac mini with 32 GB of memory is the control plane host: it runs metrics, uptime checks, a custom security collector, backups, a scheduled automation runtime and a knowledge vault. The design is four layers ordered by blast radius, and anything the household depends on (internet, wireless, home automation, cameras) is treated as production with planned changes and a rollback path. Remote access goes over a private overlay network, and the only monitor that watches the control plane host from outside is an external dead man switch.
+The lab runs on two hosts behind a UniFi network on a 5 Gbps fiber plan. A Proxmox VE node runs three guests: a Rocky Linux administration practice environment, Home Assistant OS for the house, and a Docker host. A Mac mini with 32 GB of memory is the control plane host: it runs metrics, uptime checks, a custom security collector, backups, a scheduled automation runtime and a knowledge vault. The design is four layers ordered by blast radius, and anything the household depends on (internet, wireless, home automation, cameras) is treated as production with planned changes and a rollback path. Remote administration and dashboards use a private overlay network, and the only monitor that watches the control plane host from outside is an external dead man switch.
 
 ![Home lab architecture in four layers](../diagrams/architecture_layers.svg)
 
@@ -40,15 +40,15 @@ The lab runs on two hosts behind a UniFi network on a 5 Gbps fiber plan. A Proxm
 | Component | Current state |
 |---|---|
 | Internet service | Fiber on a 5 Gbps plan, installed 23 to 25 Sep 2026 in place of the earlier 1 Gbps service. The ISP's optical terminal is the handoff |
-| Gateway | A UniFi cloud gateway does routing, DHCP and NAT and runs the network controller. It replaced the ISP supplied router in November 2026 |
+| Gateway | A UniFi cloud gateway does routing, DHCP and NAT and runs the network controller. It entered service in November 2026. The exact cutover date is not recorded |
 | Switching | Two UniFi switches, one of them with 2.5 GbE ports. On 11 Dec 2026 every device on the earlier 16 port managed gigabit switch moved to the second UniFi switch, so the earlier switch no longer carries any device |
-| Wireless | Two UniFi access points managed by the same controller: a wired primary, and a mesh unit on a wireless uplink added 22 Nov 2026 to reach the doorbell. They replaced a consumer mesh system in November 2026 |
+| Wireless | Two UniFi access points managed by the same controller: a wired primary, and a mesh unit on a wireless uplink added 22 Nov 2026 to reach the doorbell. The primary entered service in November 2026 |
 | Cameras | Reolink: a wired Reolink home hub, a battery doorbell and an indoor camera. They are a separate camera system, not part of the UniFi platform |
 | Storage | A UGREEN two bay NAS was bought on 28 Nov 2026 with no drives. It is acquired, not deployed |
 | Rack | A 12U rack |
-| Remote access | A Tailscale overlay network. There is no inbound port forwarding |
+| Remote administration | A Tailscale overlay network. No ports are forwarded at the gateway |
 
-The gateway, switches and access points are now one vendor's platform, with the controller on the gateway, where before there were two vendors and two management apps. The managed access points can map a wireless network to a VLAN, which the consumer mesh could not, so segmentation is now possible end to end. It is [roadmap](#roadmap) item 9.
+The gateway, switches and access points are one vendor's platform, managed from the controller on the gateway. The managed access points can map a wireless network to a VLAN, so segmentation is possible from the access point to the gateway. It is [roadmap](#roadmap) item 9.
 
 ## Compute and virtualization
 
@@ -59,13 +59,13 @@ The gateway, switches and access points are now one vendor's platform, with the 
 
 | Guest | Purpose | Notes |
 |---|---|---|
-| Rocky Linux | Linux administration practice | Snapshotted at a clean baseline, so a broken bootloader, a corrupted filesystem or an SELinux lockout rolls back in seconds |
+| Rocky Linux | Linux administration practice | Lab guest, free to break ([ADR-001](#adr-001-treat-household-services-as-production)) |
 | Home Assistant OS | Smart home control | Household service, so it gets planned changes |
 | Docker host | Container workloads | Runs containers that do not belong on the control plane host |
 
-Every guest is snapshotted at a known good state before changes. Snapshots protect against a bad change, not against a failed disk, so they are not counted as backups.
+Proxmox snapshots protect against a bad change, not against a failed disk, so they are not counted as backups.
 
-The control plane host moved to new hardware on 3 Nov 2026, from 16 GB to 32 GB of memory, by restoring a Time Machine backup with the operating system's migration tool. The old host swapped constantly at about 14 GB in use, and the new one runs the same workload with zero swap. The old host stayed available as a rollback path until 17 Nov, when it was wiped. What the move did not carry over (secrets, permissions, publishing rules) is written up in [INC-002](../incidents/INC-002-hardware-migration-lost-secrets-and-backups/), and the checklist it produced is in the [troubleshooting guide](troubleshooting.md#after-moving-a-host-to-new-hardware).
+The control plane host moved from 16 GB to 32 GB hardware on 3 Nov 2026 through a Time Machine migration with the operating system's migration tool. The old host was kept as a rollback path until it was recorded as wiped on 17 Nov. What the move did not carry over (secrets, permissions, publishing rules) is written up in [INC-002](../incidents/INC-002-hardware-migration-lost-secrets-and-backups/), and the checklist it produced is in the [troubleshooting guide](troubleshooting.md#after-moving-a-host-to-new-hardware).
 
 ## Observability and operations
 
@@ -108,7 +108,7 @@ Backup, security and login alerts go to the phone, a routing rule that came out 
 | Nightly vault compile missing | Uptime push monitor | Chat channel | After 36 hours |
 | Service down | Uptime checks | Chat channel | On failure |
 
-The security watch filter drops alerts for ephemeral ports and loopback bound ports, which were 179 of the first 184 alerts.
+A noise filter keeps routine operating system port activity off the phone. That activity was 179 of the first 184 alerts. Every alert is still recorded and posted to the chat channel.
 
 ### Certificate auto renewal
 
@@ -124,7 +124,7 @@ A private web console in front of the runtime shows what the scheduled jobs did,
 
 ### Nightly build loop
 
-Agents improve the lab's own repositories overnight, split by role so that no single agent can carry a change from idea to the main branch.
+Agents work on the lab's own repositories overnight, split by role so that no single agent can carry a change from idea to the main branch.
 
 | Role | What it may do |
 |---|---|
@@ -133,7 +133,7 @@ Agents improve the lab's own repositories overnight, split by role so that no si
 | Operator | The scheduled automation runtime. Schedules, reports and keeps the backlog. Never writes code |
 | Merger | A human. The only one who merges to the main branch |
 
-Each repository keeps a progress log, a feature list in which every item stays unverified until its tests pass and the reviewer approves, and one gate script that compiles, lints and runs the tests offline. The runner records the full commit SHA the reviewer read and stops an item if the builder edits files the runner owns (22 tests). It retries transient reviewer errors after 60 and 180 seconds and reports the real error line. The loop runs nightly at 02:00, and its branches wait for a human to read and merge them. The standing rules live in the knowledge vault, where the loop cannot write.
+Each repository keeps a progress log, a feature list in which every item stays unverified until its tests pass and the reviewer approves, and one gate script that compiles, lints and runs the tests offline. The runner records the full commit SHA the reviewer read and stops an item if the builder edits files the runner owns (22 tests). It retries transient reviewer errors after 60 and 180 seconds and reports the real error line. The loop runs nightly at 02:00 as a dry run, and its branches wait for a human to read and merge them. The standing rules live in the knowledge vault, where the loop cannot write.
 
 ### Knowledge vault
 
@@ -143,14 +143,13 @@ The knowledge vault is a git repository of markdown notes that every agent reads
 
 | Control | How it is applied |
 |---|---|
-| Overlay only remote access | Remote administration goes over a private Tailscale overlay. No inbound ports are forwarded at the gateway, and dashboards and the web console are published to the overlay only |
+| Private administration path | Remote administration goes over a private Tailscale overlay. No ports are forwarded at the gateway, and dashboards and the web console are published to the overlay only |
 | Least exposure | Services bind to loopback where they can. The control plane host runs its firewall with stealth mode on. Security alerts fire on a new listening port, a new overlay device and a sign in from a new address |
-| Secrets in the OS keychain | Service secrets live in the operating system keychain, not in config files or repositories. A service uses its own login rather than borrowing another tool's. Service and setup code sits in private repositories with secret bearing files ignored by git, and the vault blocks secrets at commit time |
+| Secrets handling | Secret bearing files are excluded from version control: service and setup code sits in private repositories with those files ignored by git, and vault commits run a secret check. A service uses its own login rather than borrowing another tool's |
 | Certificate lifecycle | TLS renewal is automated and verified against the certificate actually served |
-| Read only by default | Agents query infrastructure. Unattended jobs may read, report and write to the vault. They do not change infrastructure state |
+| Read only by default | Agents query infrastructure and report what they find |
 | Propose and approve | A change an agent proposes to the hypervisor, the network or home automation runs only after a human approves it |
 | Review before merge | A second model reviews every loop change cold, and only a human merges to main |
-| Evaluate in isolation | New agent tooling runs in a disposable virtual machine first, and nothing moves to a permanent host until it has been watched there |
 | Publish without specifics | Public documents leave out addresses, hostnames, ports, account names, device models and serial numbers |
 
 ## Design decisions
@@ -161,13 +160,13 @@ Each entry records the decision, the context it was made in, and its consequence
 
 - Decision: internet, wireless, home automation and cameras get planned changes and a rollback path. Experiments happen on the lab guests.
 - Context: people who did not build the lab depend on these services.
-- Consequence: the Rocky Linux guest is free to break, while a change to a household service needs a way back first. The 3 Nov host move kept the old host as a rollback path for two weeks.
+- Consequence: the Rocky Linux guest is free to break, while a change to a household service needs a way back first. The 3 Nov host move kept the old host as a rollback path until it was recorded as wiped on 17 Nov.
 
-### ADR-002: Remote access over an overlay network only
+### ADR-002: Remote administration over an overlay network
 
-- Decision: all remote access goes over a Tailscale overlay, with no inbound port forwarding.
+- Decision: remote administration and dashboards go over a Tailscale overlay, and no ports are forwarded at the gateway.
 - Context: forwarded ports put services on the public internet, and the overlay costs nothing in usability.
-- Consequence: a whole class of exposure is gone. Switch level segmentation does not isolate devices that share the overlay, so access rules at the overlay are needed alongside VLANs.
+- Consequence: no service is reachable through a forwarded gateway port. Switch level segmentation does not isolate devices that share the overlay, so access rules at the overlay are needed alongside VLANs.
 
 ### ADR-003: Watch the monitor from outside
 
@@ -189,9 +188,9 @@ Each entry records the decision, the context it was made in, and its consequence
 
 ### ADR-006: Each service owns its credentials
 
-- Decision: secrets live in the operating system keychain, and each service holds its own login instead of borrowing another tool's.
+- Decision: each service holds its own login instead of borrowing another tool's, and the operating system keychain is the target store for service secrets.
 - Context: a borrowed login stored in a 20 KB keychain item could not be refreshed ([INC-009](../incidents/INC-009-chat-gateway-auth-failed-on-borrowed-login/)), and a hardware move restored files without usable secrets ([INC-002](../incidents/INC-002-hardware-migration-lost-secrets-and-backups/)).
-- Consequence: one expiring credential no longer stops an unrelated service. Secrets now have their own migration step in the checklist, and a secrets vault is on the roadmap.
+- Consequence: one expiring credential no longer stops an unrelated service. Secrets now have their own migration step in the checklist. A secrets vault is roadmap item 5.
 
 ### ADR-007: Builder and reviewer are different models, and a human merges
 
@@ -201,9 +200,9 @@ Each entry records the decision, the context it was made in, and its consequence
 
 ### ADR-008: One network controller for gateway, switching and wireless
 
-- Decision: replace the ISP router and the consumer mesh with UniFi, and move the remaining switch onto UniFi.
+- Decision: standardize gateway, switching and wireless management on UniFi.
 - Context: a separate wireless network name is not a separate network. Isolation needs VLAN tagging, and consumer mesh access points cannot map a wireless network to a VLAN even when the switch behind them can tag it.
-- Consequence: one controller manages the network, and VLANs are possible from the access point to the gateway. With fiber, the optical terminal is a separate device, so replacing the router needed no modem change.
+- Consequence: one controller manages the network, and VLANs are possible from the access point to the gateway. With fiber, the optical terminal is a separate device, so the new gateway needed no modem change.
 
 ### ADR-009: Automate certificate renewal and verify the served certificate
 
@@ -233,7 +232,7 @@ Ordered by value delivered. The numbers are stable: incident reports and monthly
 
 | Date | Change |
 |---|---|
-| 13 Aug 2026 | Four layer architecture published, with the overlay only access model, the external dead man switch and a 16 port managed gigabit switch with loop prevention on |
+| 13 Aug 2026 | Four layer architecture published, with the overlay administration model, the external dead man switch and a 16 port managed gigabit switch with loop prevention on |
 | 8 to 9 Sep 2026 | 5 Gbps fiber plan chosen (owner reported) |
 | 23 to 25 Sep 2026 | 5 Gbps fiber installed, replacing the 1 Gbps service (owner reported) |
 | 4 Oct 2026 | Daily backup freshness watchdog added. Five directories added to the nightly restic set, host name pinned, retention grouped by host. Restore test passed. An older automation runtime's briefings and failing nightly upload retired |
@@ -244,10 +243,10 @@ Ordered by value delivered. The numbers are stable: incident reports and monthly
 | 3 Nov 2026 | Control plane host moved from 16 GB to 32 GB hardware. Firewall with stealth mode turned on. Status dashboard reads host hardware live |
 | 7 and 9 Nov 2026 | New restic repositories for the vault (7 Nov) and the host (9 Nov) |
 | 9 Nov 2026 | Older automation runtime's gateway stopped |
-| November 2026, day not recorded | ISP router and consumer mesh replaced by a UniFi gateway and managed access points |
+| November 2026, day not recorded | UniFi gateway and managed access points entered service |
 | 15 Nov 2026 | Nightly build loop phase 1: builder, reviewer, operator and human merger roles, gate script, 12 test baseline. Self merging loop paused |
 | 16 Nov 2026 | Self merging loop retired |
-| 17 Nov 2026 | Old control plane host wiped after the new one passed its checks |
+| 17 Nov 2026 | Old control plane host recorded as wiped |
 | 22 Nov 2026 | Mesh access point added on a wireless uplink to reach the doorbell |
 | 23 Nov 2026 | Loop reviewer step retries transient errors |
 | 28 Nov 2026 | Two bay NAS bought without drives, not deployed. Graded inventory of hardware, services and scheduled jobs compiled |

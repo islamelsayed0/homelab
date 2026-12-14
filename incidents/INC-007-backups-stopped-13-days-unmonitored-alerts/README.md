@@ -82,7 +82,7 @@ A new watchdog runs daily at 07:30. It texts the phone only when the last succes
 ## What I learned
 
 - Alert routes have to end at a channel someone watches. Restic did report the failure, to a channel that was not monitored, so the alerts changed nothing. The watchdog now texts the phone.
-- Alert on the age of the last success, not only on failure. A job that never runs sends no failure alert. A 30 hour freshness check catches both a failed run and a missing one, which is the dead man switch idea applied to backups.
+- Alert on the age of the last success as well as on failure. A job that never runs sends no failure alert. A 30 hour freshness check catches both a failed run and a missing one, which is the dead man switch idea applied to backups.
 - A backup is proven by a restore. Recovery counted only after restored files passed an SQLite integrity check and `restic check` passed on all 28 snapshots.
 - Two backup layers on one drive are one failure domain. Real independence needs a second physical medium and an off site copy, which is why those lead the roadmap.
 

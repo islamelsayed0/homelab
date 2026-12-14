@@ -36,17 +36,5 @@ This checklist came out of [INC-002](../incidents/INC-002-hardware-migration-los
 2. Grant the privacy permissions again: screen recording, accessibility, files and folders, full disk access.
 3. Check the overlay address. Anything bound to the old one crashes on start.
 4. Restore the overlay publishing rules and the remote access settings.
-5. Sign in again with every scheduled tool and confirm each job's next run succeeds, not only that it is scheduled.
+5. Sign in again with every scheduled tool, then verify its next run succeeds. A scheduled entry alone is not proof.
 6. Confirm the external heartbeat arrives and a backup completes end to end before retiring the old host.
-
-## Measurements
-
-| Observation | Finding |
-|---|---|
-| Control plane host memory | The 16 GB host swapped constantly at about 14 GB in use. The 32 GB host runs the same workload with zero swap (November 2026) |
-| Bottleneck during a large game install | System NVMe at 100 percent active time while the CPU sat near 18 percent. Storage was the constraint, not the network |
-| Baseline wired throughput | Roughly 850 to 900 Mbps on a clean test |
-| Repeated speed tests | Varied by server and concurrent load, from roughly 500 to 800 Mbps |
-| Intermittent slowdown | Moving the machine to a different switch port restored expected throughput |
-
-The network figures were taken on the earlier 1 Gbps service, before the 5 Gbps plan was installed in September 2026. They are kept for the method, not as current capacity. No measurement on the 5 Gbps service is recorded.

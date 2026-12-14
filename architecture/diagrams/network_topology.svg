@@ -12,7 +12,7 @@
   </style>
 
   <text x="30" y="36" class="ttl">Network and service topology</text>
-  <text x="30" y="56" class="sub">State as of December 2026. Wired paths solid, overlay and external paths dashed. Dashed border: acquired, not deployed.</text>
+  <text x="30" y="56" class="sub">State as of December 2026. Wired paths solid, overlay and external paths dashed.</text>
 
   <!-- Internet and gateway -->
   <rect x="30" y="86" width="240" height="46" rx="7" fill="#3D4650"/>
@@ -89,10 +89,9 @@
   <text x="716" y="599" class="bs">Time Machine and restic</text>
   <path class="wire" d="M660,586 L700,586"/>
 
-  <!-- NAS, acquired not deployed -->
-  <rect x="700" y="676" width="234" height="52" rx="7" fill="none" stroke="#8B949E" stroke-width="1.4" stroke-dasharray="5 4"/>
+  <!-- NAS -->
+  <rect x="700" y="676" width="234" height="52" rx="7" fill="none" stroke="#8B949E" stroke-width="1.4"/>
   <text x="716" y="697" class="bx" fill="#8B949E" style="fill:#8B949E">Two bay NAS</text>
-  <text x="716" y="715" class="note">acquired, not deployed</text>
 
   <text x="30" y="834" class="note">Addresses, ports, exact device models and switch port assignments are left out on purpose.</text>
 </svg>

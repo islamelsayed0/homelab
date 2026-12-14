@@ -45,7 +45,7 @@ The lab runs on two hosts behind a UniFi network on 5 Gbps symmetric fiber. A Pr
 | Switching | Two UniFi switches, one of them with 2.5 GbE ports. On 11 Dec 2026 every device on the earlier 16 port managed gigabit switch moved to the second UniFi switch, so the earlier switch no longer carries any device |
 | Wireless | Two UniFi access points managed by the same controller: a wired primary, and a mesh unit on a wireless uplink added 22 Nov 2026 to reach the doorbell. The primary entered service in November 2026 |
 | Cameras | Reolink: a wired Reolink home hub, a battery doorbell and an indoor camera. They are a separate camera system, not part of the UniFi platform |
-| Storage | A UGREEN two bay NAS was bought on 28 Nov 2026 with no drives. It is acquired, not deployed |
+| Storage | UGREEN two bay NAS |
 | Rack | A 12U rack |
 | Remote administration | A Tailscale overlay network. No ports are forwarded at the gateway |
 
@@ -227,7 +227,7 @@ Ordered by value delivered. The numbers are stable: incident reports and monthly
 | 8 | Centralised logging and DNS filtering | Metrics say how much. Logs say why |
 | 9 | Network segmentation with VLANs and matching overlay access rules | Separates cameras, client devices and lab management. The switches and access points support it |
 | 10 | Second Proxmox node, then multigigabit internal networking | Quorum, live migration and failover are the next skills to build |
-| 11 | NAS deployment: drives, configuration and its place in the backup and segmentation plan | Adds a storage tier separate from both hosts |
+| 11 | NAS in the backup plan | Adds a storage tier separate from both hosts |
 
 ## Change history
 
@@ -250,7 +250,7 @@ Ordered by value delivered. The numbers are stable: incident reports and monthly
 | 17 Nov 2026 | Old control plane host recorded as wiped |
 | 22 Nov 2026 | Mesh access point added on a wireless uplink to reach the doorbell |
 | 23 Nov 2026 | Loop reviewer step retries transient errors |
-| 28 Nov 2026 | Two bay NAS bought without drives, not deployed. Graded inventory of hardware, services and scheduled jobs compiled |
+| 28 Nov 2026 | Two bay NAS added. Graded inventory of hardware, services and scheduled jobs compiled |
 | 7 Dec 2026 | Automation runtime given its own login, with the borrowed login as fallback |
 | 10 Dec 2026 | Certificate renewal automated with a check of the served certificate. Fallback model provider added. Loop runner records the reviewed commit and guards its own files |
 | 11 Dec 2026 | All devices moved from the 16 port managed switch to a second UniFi switch |

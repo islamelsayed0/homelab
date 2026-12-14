@@ -81,5 +81,5 @@
   <line x1="22" y1="112" x2="22" y2="534" stroke="#8B949E" stroke-width="1.5" marker-end="url(#ah)"/>
   <text x="16" y="330" class="rlab" text-anchor="middle" transform="rotate(-90 16 330)">blast radius increases</text>
 
-  <text x="40" y="578" class="rlab">Acquired, not deployed: a two bay NAS. Addresses, ports and exact device models are left out on purpose.</text>
+  <text x="40" y="578" class="rlab">Addresses, ports and exact device models are left out on purpose.</text>
 </svg>

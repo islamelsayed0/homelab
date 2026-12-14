@@ -3,27 +3,29 @@
 | Field | Value |
 |---|---|
 | ID | INC-003 |
+| Severity | SEV3 ([scale](../README.md#severity-scale)) |
 | Status | Mitigated |
-| Severity | SEV3 |
-| Period | Found and mitigated 1 Nov 2026 (US Eastern). Start of the growth not recorded |
+| Period | Found and mitigated 1 Nov 2026 (US Eastern, EST). Start of the growth not recorded |
 | Duration | Not recorded |
-| Services affected | Control plane host storage. No outage is recorded |
+| Detection method | Manual inspection during a planned disk cleanup |
+| Services affected | Control plane host storage. No service outage recorded |
+| Root cause category | Capacity |
 | Author | Islam Elsayed |
 
-## Summary
+## Executive summary
 
-On 1 Nov 2026, during a disk cleanup before the hardware move, a 26 GB metrics agent (Netdata) log was found on the control plane host. Its `apps.plugin` collector was logging a permission error about a thousand times a second, into a log with no rotation and no size cap; why the permission was missing is not recorded. The file was truncated and that log output turned off, with no outage recorded; rotation and size caps are still missing, so the status is Mitigated.
+On 1 Nov 2026 a planned disk cleanup on the control plane host found one Netdata log file at 26 GB. Its `apps.plugin` collector was logging a permission error about a thousand times a second into a log with no rotation and no size cap. The file was truncated and that log output turned off, with no outage recorded, and the weekly host health report now flags any log directory over 2 GB. Rotation and hard size caps are still open, so the status is Mitigated.
 
 ## Impact
 
-- One log file held 26 GB of the control plane host's disk.
-- Free space had fallen by roughly half. Before the cleanup the host had 49.5 GB free; after it, 112.4 GB. The log was 26 GB of the roughly 63 GB freed. The rest came from caches, local language models, old downloads and local Time Machine snapshots.
+- One log file held 26 GB of the host's disk.
+- Free space had fallen by roughly half. The cleanup took free space from 49.5 GB to 112.4 GB, about 63 GB in total, of which the log was 26 GB. The rest was caches, local language models, old downloads and local Time Machine snapshots.
+- The host runs the monitoring stack, the scheduled jobs and the backups, so a full disk would have affected all of them at once. It did not reach that point.
 - No outage and no data loss are recorded.
-- The host runs the monitoring stack, the agent runtime and the backups. A full disk could have affected all of them at once; this incident did not reach that point.
 
 ## Detection
 
-No alert is recorded, either for the file or for the fall in free space. The file was found by hand on 1 Nov, during a disk cleanup ahead of the hardware move in [INC-002](../INC-002-hardware-migration-lost-secrets-and-backups/). The metrics agent looked healthy, so the search started with caches and downloads.
+No alert on free space or on a fast growing file is recorded. The file was found by hand on 1 Nov, during a disk cleanup ahead of the hardware move in [INC-002](../INC-002-hardware-migration-lost-secrets-and-backups/). The metrics agent reported healthy, so caches and downloads were checked first.
 
 ## Timeline
 
@@ -31,57 +33,45 @@ All dates 2026, US Eastern. Times of day were not recorded.
 
 | Date | Event |
 |---|---|
-| Not recorded | The `apps.plugin` collector starts logging a permission error on every attempt. |
-| 1 Nov | Free space found down by roughly half. Caches and downloads checked first. |
-| 1 Nov | The 26 GB metrics agent log found. File truncated. Collector and access log output turned off in the agent's configuration, with a backup of the original file kept. Agent restarted; dashboard confirmed working. |
-| 3 Nov | Host moves to new hardware ([INC-002](../INC-002-hardware-migration-lost-secrets-and-backups/)). |
+| Not recorded | `apps.plugin` starts logging a permission error on every attempt |
+| 1 Nov | Free space found down by roughly half. Caches and downloads checked first |
+| 1 Nov | The 26 GB log found and truncated. Collector and access log output turned off, original configuration backed up. Agent restarted; dashboard confirmed working |
+| 3 Nov | Host moves to new hardware ([INC-002](../INC-002-hardware-migration-lost-secrets-and-backups/)) |
 
-## Root cause
+## Root cause analysis
 
-The metrics agent's `apps.plugin` collector hit a permission error and logged it about a thousand times a second. The log had no rotation and no size cap, so it grew until it reached 26 GB. Why the plugin lacked the permission is not recorded.
+The metrics agent's `apps.plugin` collector hit a permission error and logged it about a thousand times a second. The log had no rotation and no size cap, so nothing bounded its growth.
 
-An earlier version of this write up said the permission error came from privacy permissions lost in the hardware move. The dates rule that out. The log was found and truncated on 1 Nov, two days before the move on 3 Nov, so it grew on the old host.
+1. Why had free space fallen by half? One log file held 26 GB.
+2. Why did it reach 26 GB? It received an error about a thousand times a second and had no rotation or size cap.
+3. Why was the plugin getting a permission error? Not recorded. The chain stops here, which is why the status is Mitigated.
+
+An earlier version of this report linked the permission error to the hardware move. The change log rules that out: the file was found and truncated on 1 Nov, two days before the move on 3 Nov, so it grew on the old host.
 
 ## Contributing factors
 
-1. That log had no rotation or size cap. Rotation and caps were missing across the host.
-2. No alert on falling free space or on a single file growing fast is recorded.
-3. The metrics agent looked healthy, so it was not the first place searched.
+1. That log had no rotation or size cap, and rotation and caps were missing across the host.
+2. No alert on free space or on a single fast growing file is recorded.
+3. The agent's healthy status pointed the search elsewhere first.
 
-## Resolution
+## Resolution and verification
 
-The log file was truncated, and the agent's collector and access log output were turned off. The agent was restarted and its dashboard checked. The same cleanup cleared caches, local language models, old downloads and local Time Machine snapshots, and freed about 63 GB in total.
+The log was truncated, and the agent's configuration was changed to turn collector and access log output off, with a backup of the original file. The agent was restarted and its dashboard checked working. The change is one configuration setting and can be reversed.
 
-## What went well
-
-- The file was found before the disk filled.
-- The fix was a small configuration change, with a backup of the original file, so it can be reversed.
-
-## What went poorly
-
-- No alert is recorded. A person noticed the free space.
-- The first search went to caches and downloads.
-- The fix turns the log off instead of bounding it. A future collector error may leave no record in this log.
-
-## Where we got lucky
-
-The disk was being cleaned for an unrelated reason, the hardware move, and that is when the file was found.
-
-## Action items
+## Corrective and preventive actions
 
 | Action | Type | Status | Verification |
 |---|---|---|---|
-| Truncate the log and turn off its collector and access log output | Mitigate | In place | Agent restarted and dashboard checked. No later check of the log size is recorded |
-| Flag any log directory over 2 GB in the weekly host health report | Detect | In place | Not recorded |
-| Add log rotation and hard size caps (roadmap item 4) | Prevent | Open | Still listed as proposed in a 28 Nov 2026 review |
+| Truncate the log and turn off its collector and access log output | Mitigate | In place | Agent restarted and dashboard checked. No later size check recorded |
+| Flag any log directory over 2 GB in the weekly host health report | Detect | In place | No test recorded |
+| Add log rotation and hard size caps across the host (roadmap item 4) | Prevent | Open | Still listed as proposed on 28 Nov 2026 |
 | Centralise log aggregation (roadmap item 8) | Detect | Open | None yet |
 
-## Open questions
+## What I learned
 
-- When did the log start growing?
-- What caused the permission error, and is the error fixed or only silenced?
+- Every log needs rotation and a size cap from the day it is created. An uncapped log turns any error loop into a capacity incident; here one permission error became 26 GB.
+- Silencing a log is mitigation, not a fix. Turning the output off stopped the growth, but the permission error is still unexplained, and a future error in that collector may now leave no record.
+- A weekly size flag is detection after the fact. It finds the next runaway log once it has grown; rotation and caps are what stop the growth.
+- A causal story has to match the dates. The first write up blamed the hardware move, and the change log showed the file was truncated two days before it.
 
-## Lessons
-
-- The service that looked healthy was the one filling the disk. Measuring what used the space found it; guessing at caches did not.
-- A weekly report that flags a large log directory will catch the next one after it grows. Rotation and caps are what would stop it growing.
+Skills shown: Netdata, log rotation and size caps, disk capacity troubleshooting, root cause verification against change records.

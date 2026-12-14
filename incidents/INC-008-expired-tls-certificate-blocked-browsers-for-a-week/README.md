@@ -3,78 +3,66 @@
 | Field | Value |
 |---|---|
 | ID | INC-008 |
+| Severity | SEV3 ([scale](../README.md#severity-scale)) |
 | Status | Resolved |
-| Severity | SEV3 |
-| Period | 3 to 10 Dec 2026 (US Eastern). Times of day not recorded |
+| Period | 3 to 10 Dec 2026 (US Eastern, EST). Times of day not recorded |
 | Duration | About a week |
+| Detection method | Not recorded. No expiry alert is recorded |
 | Services affected | The private web console on the control plane host |
+| Root cause category | Credential |
 | Author | Islam Elsayed |
 
-## Summary
+## Executive summary
 
-On 3 Dec 2026 the TLS certificate for the private web console on the control plane host expired, and the console refused every browser until 10 Dec. Renewal was a manual step, and no expiry alert is recorded. It was renewed by hand on 10 Dec, and a daily job now renews it at 21 days left and checks both the key and the certificate the console serves.
+The TLS certificate for the private web console on the control plane host expired on 3 Dec 2026, and no browser could open the console for about a week. Renewal was a manual step, and no expiry alert is recorded. On 10 Dec the certificate was reissued, valid to 2 Feb 2027. The same day renewal became a daily automated job. It renews at 21 days left, checks that the key matches, restarts the console and confirms the console serves the new certificate.
 
 ## Impact
 
-- The web console refused every browser for about a week, from 3 to 10 Dec. The dates come from the change log; the times were not recorded.
+- No browser could open the web console from 3 to 10 Dec, about a week. The dates come from the change log.
 - Whether other services used the same certificate is not recorded.
 - No data loss is recorded.
 
 ## Detection
 
-How the expiry was noticed is not recorded. No alert on the approaching or past expiry is recorded. The fix came about a week after the certificate expired.
+How the expiry was noticed is not recorded, and no alert on the approaching or past expiry is recorded. Browsers reject a certificate the moment it passes its expiry date, with no grace period, so the outage began on the expiry date.
 
 ## Timeline
 
-All dates 2026, US Eastern (EST). Times of day were not recorded. Times shown are scheduled times.
+All dates 2026, US Eastern (EST). Times shown are scheduled times.
 
 | Date | Event |
 |---|---|
-| 3 Dec | The certificate expires. From here on the console refuses every browser. |
-| 10 Dec | A new certificate is issued with the overlay's certificate command. The expired files are kept beside it under a new name. The console service is restarted. The new certificate runs to 2 Feb 2027. Renewal is still manual. |
-| 10 Dec | Renewal is automated: a daily job at 04:15 now handles it. |
+| 3 Dec | The certificate expires. Browsers refuse the console from here on |
+| 10 Dec | New certificate issued with the overlay's certificate command. Expired files kept under a new name. Console restarted. New certificate valid to 2 Feb 2027 |
+| 10 Dec | Renewal automated as a daily job at 04:15 |
 
-## Root cause
+## Root cause analysis
 
-The certificate reached its expiry date and nothing renewed it. Renewal was a manual step, and no reminder or alert for it is recorded. Why the manual renewal did not happen before 3 Dec is not recorded.
+The certificate reached the end of its validity period and nothing renewed it. Renewal was a manual step with no recorded reminder or alert. Why the manual renewal did not happen before 3 Dec is not recorded, and a five whys chain stops there.
 
 ## Contributing factors
 
-1. Renewal was manual.
-2. No alert on certificate expiry is recorded.
+1. Renewal depended on a manual step.
+2. No monitoring of certificate expiry is recorded.
 
-## Resolution
+## Resolution and verification
 
-On 10 Dec the certificate was renewed by hand and the console service was restarted. The record gives the new expiry date, 2 Feb 2027. A browser check after the restart is not recorded.
+On 10 Dec the certificate was renewed by hand, the expired pair was kept, and the console was restarted. The record gives the new expiry date, 2 Feb 2027. A browser check after the restart is not recorded.
 
-The same day a daily renewal job went in, at 04:15. When 21 days or fewer are left, it renews the certificate and checks that the new key matches. It keeps the previous pair, restarts the console and confirms the console serves the new certificate. It stays silent unless something needs attention.
+The same day a daily renewal job went in at 04:15. When 21 days or fewer remain, it renews the certificate, checks that the new key matches it, keeps the previous pair, restarts the console and confirms that the console serves the new certificate. It stays silent unless something needs attention. It has not run a renewal yet; with the 21 day threshold, the first one falls around 12 Jan 2027.
 
-## What went well
-
-- Renewal was automated the same day as the hand fix.
-- The automated job checks its own work twice: the key before switching, and the served certificate after the restart.
-
-## What went poorly
-
-- The console was unusable from any browser for about a week.
-- No alert before or after the expiry is recorded.
-
-## Action items
+## Corrective and preventive actions
 
 | Action | Type | Status | Verification |
 |---|---|---|---|
-| Renew the certificate by hand and restart the console | Mitigate | Done | New certificate runs to 2 Feb 2027. No browser check is recorded |
-| Renew daily when 21 days or fewer are left, check the key matches, keep the previous pair, restart the console and confirm it serves the new certificate | Prevent | In place | Not yet exercised. With the 21 day threshold, the first renewal falls around 12 Jan 2027 |
-| Alert on certificate expiry from a check that does not depend on the renewal job | Detect | Open | None yet. Proposed in this report, not yet on the roadmap |
+| Renew the certificate by hand and restart the console | Mitigate | Done | New certificate valid to 2 Feb 2027. No browser check recorded |
+| Renew daily at 21 days or fewer, check the key, keep the previous pair, restart and confirm the served certificate | Prevent | In place | First renewal due around 12 Jan 2027 |
+| Alert on certificate expiry from a check that does not depend on the renewal job | Detect | Open | Proposed in this report |
 
-## Open questions
+## What I learned
 
-- At what time on 3 Dec did the certificate expire, and when on 10 Dec was it replaced?
-- How was the expiry noticed?
-- Did any other service use the same certificate?
-- Did the first automatic renewal, due around 12 Jan 2027, run and pass its checks?
+- Certificates need automated renewal and expiry monitoring, not a manual step or a calendar reminder. A manual renewal with no alert is an outage with a date already on it.
+- A renewal is verified by what the endpoint serves. A new file on disk proves nothing until the restarted service presents it, so the job checks the served certificate.
+- A job that is silent when healthy needs an independent check. If the renewal job stops running it looks the same as a healthy one, so an expiry check outside the job is the next control.
 
-## Lessons
-
-- A manual renewal with no alert is an outage with a date already on it. This one came due on 3 Dec.
-- The renewal job is silent when healthy, like the backup watchdog in [INC-007](../INC-007-backups-stopped-13-days-alerts-unread/). A silent job that stops running looks the same as a healthy one, which is why an expiry check outside the job is listed as open.
+Skills shown: TLS certificate lifecycle, automated renewal, endpoint verification, scheduled job design.

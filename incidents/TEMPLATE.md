@@ -1,87 +1,79 @@
-# INC-NNN: Short title in plain words, sentence case
+# INC-NNN: Failure in plain words, with its scale
 
 <!--
 How to use this template
 
-- Copy this file to INC-NNN-short-slug/README.md. In the copy, change the severity scale link to ../README.md#severity-scale. Add a row to README.md in this folder and to the table in the root README.
-- Build the timeline from records before writing any prose. Keep a private sources file (claim, source) outside this repository.
-- Write the Summary last. It goes first and says what failed, the window, how much was affected, the cause, and the current status.
-- Write in the past tense. Use roles ("the owner", "the control plane host"), never names, and never name a person as a cause.
+- Copy this file to INC-NNN-short-slug/README.md. The folder slug, the H1, the index row and any external link text must match. Add a row to README.md in this folder and to the table in the root README, and update Program at a glance and Themes.
+- Build the timeline from records before writing any prose. Keep a private sources file (claim, source) and the open questions list outside this repository.
+- Write the Executive summary last. It names the failure, the scale as a sourced number, the cause and the durable fix.
+- Write in the past tense. Use roles ("the owner", "the control plane host"), never names, and never name a person as a cause. State gaps as system conditions paired with the control that now covers them.
 - Give a number where an adjective would go, and say how each number was measured or estimated.
-- Keep observed facts, inferences and unknowns apart. Label inferences. If an early theory turned out wrong, say so.
-- Never invent a time, a number or a cause. Write "Not recorded" and add the gap to Open questions.
-- All dates and times are US Eastern. Write dates as "3 Nov 2026" and times as 24 hour HH:MM. Mark reconstructed times. The Period, the Summary and the Timeline must give the same window.
+- Keep observed facts, inferences and unknowns apart. Label inferences. If an early hypothesis turned out wrong, say how it was ruled out.
+- Never invent a time, a number or a cause. Write "Not recorded".
+- All dates and times are US Eastern. Write dates as "3 Nov 2026" and times as 24 hour HH:MM. Mark reconstructed times. The Period, the summary and the Timeline give the same window.
 - No dashes in prose. Use commas, colons, parentheses or two sentences.
 - Leave out addresses, hostnames, ports, account names, key names and file paths.
-- Action items start with a verb. Each needs a type (Prevent, Detect, Mitigate or Process), a status (Done, In place or Open, defined in README.md) and how completion was checked. Use Done only when a check is recorded; otherwise In place. Include at least one Prevent item. Islam Elsayed owns every item.
 - Delete this comment block before publishing.
 -->
 
 | Field | Value |
 |---|---|
 | ID | INC-NNN |
+| Severity | SEV1, SEV2 or SEV3, linked to the scale at `../README.md#severity-scale` |
 | Status | Resolved, Mitigated or Open |
-| Severity | SEV1, SEV2 or SEV3 (scale in [README.md](README.md#severity-scale)) |
-| Period | 3 Nov 2026 12:00 to 3 Nov 2026 14:30 (US Eastern), or the dates known and "times not recorded" |
+| Period | 3 Nov 2026 12:00 to 3 Nov 2026 14:30 (US Eastern, EST), or the dates known and "times not recorded" |
 | Duration | Measured value, or Not recorded |
+| Detection method | Alert, external monitor, user report, manual inspection, or Not recorded |
 | Services affected | Generic names only |
+| Root cause category | Configuration, Credential, Capacity, Dependency, Deployment or Physical |
 | Author | Islam Elsayed |
 
-## Summary
+## Executive summary
 
-Two or three sentences: what failed, the window, how much was affected (as a number), the cause, and whether it is fixed.
+Three to five sentences: what failed, the window, the scale as a number, the mechanism, the fix and how it was verified, and the control that now prevents or detects a repeat.
 
 ## Impact
 
-What was affected, for how long and how much, with the method behind each figure. Say whether any data was lost. Say what was not affected if a reader would wonder.
+What was affected, for how long and how much, with the method behind each figure. Say whether any data was lost.
 
 ## Detection
 
-How the problem was noticed (an alert, a person, or chance), by what signal, and how long after it began. If the first reading of the signal was wrong, say so.
+How the problem was noticed, by what signal, and how long after it began. If the first hypothesis was wrong, say how it was ruled out.
 
 ## Timeline
-
-All times US Eastern. Start before the trigger. Mark reconstructed times.
 
 | Date and time | Event |
 |---|---|
 | | Last known good state |
 | | Trigger |
-| | Start of impact |
 | | Detection |
-| | Mitigation |
-| | Resolution |
+| | Diagnosis and proof of cause |
+| | Resolution and verification |
 
-## Root cause
+## Root cause analysis
 
-The trigger and the mechanism, stated as observed fact. Label anything inferred.
+The trigger and the mechanism, stated as observed fact. Label anything inferred. Name the real mechanism (exit codes, scheduler environment, certificate expiry, and so on) and how the cause was proved.
+
+A short five whys chain, only where each step is sourced. Stop the chain where the record stops and say so.
 
 ## Contributing factors
 
 Numbered. Conditions that made the incident possible, larger or slower to detect. Conditions, not people.
 
-## Resolution
+## Resolution and verification
 
-What restored service, when, and how the fix was checked.
+What restored service, when, and the test that proved it.
 
-## What went well
-
-## What went poorly
-
-## Where we got lucky
-
-Only when something outside anyone's control limited the damage. Otherwise delete this section.
-
-## Action items
+## Corrective and preventive actions
 
 | Action | Type | Status | Verification |
 |---|---|---|---|
 | Verb first, with an end state someone can check | Prevent, Detect, Mitigate or Process | Done, In place or Open | How completion was checked, or None yet |
 
-## Open questions
+Islam Elsayed owns every item. Include at least one Prevent item. Use Done only when a check is recorded.
 
-Every field above marked "Not recorded", and anything still unknown about the cause.
+## What I learned
 
-## Lessons
+Two to four first person takeaways, each tied to this incident and stated as a general engineering principle.
 
-One or two, specific to this incident.
+Skills shown: only the technologies and practices this report demonstrates.

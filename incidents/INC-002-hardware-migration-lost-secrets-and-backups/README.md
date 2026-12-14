@@ -3,110 +3,92 @@
 | Field | Value |
 |---|---|
 | ID | INC-002 |
+| Severity | SEV1 ([scale](../README.md#severity-scale)) |
 | Status | Resolved |
-| Severity | SEV1 |
-| Period | 3 to 15 Nov 2026 (US Eastern). Times of day not recorded except where shown |
-| Duration | Vault backup down 3 to 7 Nov. Host backup down 4 to 9 Nov. Heartbeat restore date not recorded, no later than 13 Nov. Browser terminal down to 15 Nov |
-| Services affected | External heartbeat, both restic backup jobs, services bound to the overlay address, remote access, overlay publishing, phone messaging channel, browser terminal, one chat integration |
+| Period | 3 to 15 Nov 2026 (US Eastern, EST). Times of day not recorded except where shown |
+| Duration | 12 days until the last affected service was restored. Vault backup down about 4 days; host backup down 6 nights |
+| Detection method | Dead man switch alert and backup watchdog. Vault backup failure found by a manual check on 7 Nov |
+| Services affected | Off site heartbeat, both restic backup jobs, services bound to the overlay address, remote access, overlay publishing, phone messaging channel, browser terminal, one chat integration |
+| Root cause category | Credential |
 | Author | Islam Elsayed |
 
-## Summary
+## Executive summary
 
-On 3 Nov 2026 the control plane host moved to new hardware, and its login keychain came back locked, so services found none of their secrets. The heartbeat went silent, the vault backup failed from 3 to 7 Nov and the host backup from 4 to 9 Nov; the old vault repository was deleted, so its history is lost, and the old host repository cannot be read with the credentials available. By 15 Nov every affected service worked again, the browser terminal last ([INC-004](../INC-004-crash-loop-96499-restarts/)), except one chat integration that was taken out of service.
+On 3 Nov 2026 the control plane host moved to new hardware through a full restore from Time Machine. Every file came back, but the login keychain was restored under a renamed file locked with the old host's password, so services started without their secrets. The heartbeat went silent, the hourly vault backup failed for about four days and the nightly host backup for six nights. The old vault backup history was lost with its password. By 15 Nov every affected service worked again except one chat integration, which was taken out of service. The old host stayed in place as rollback until the heartbeat and a backup were verified end to end on the new one.
 
 ## Impact
 
 | Area | Impact |
 |---|---|
-| Vault backup (restic, hourly) | Failed every hour from 3 Nov until a new repository took its first snapshot at 11:42 on 7 Nov. |
-| Host backup (restic, nightly) | Failed every night from 4 to 9 Nov, six nights. A new repository was created on 9 Nov. |
-| Backup history | The old vault repository was deleted and its password is lost, so its history is lost. The old host repository is kept, but its password is lost and it cannot be read with the credentials available. Recovery through the renamed old keychain has not been tried. |
-| Remaining backup copy | Time Machine kept running throughout, so one copy existed. It is on the same physical drive as both restic repositories. |
-| Monitoring | The dead man switch reported the host down while it was up. How long the heartbeat stayed silent is not recorded. |
-| Overlay address | The host came back with a new overlay address. Services bound to the old address crashed on start. |
-| Remote access | Remote login, screen sharing and overlay publishing were off after the move. |
-| Messaging | The phone messaging channel rejected the owner's messages because its approved sender list did not migrate. Fixed on 3 Nov. |
-| Browser terminal | Down until 15 Nov. See [INC-004](../INC-004-crash-loop-96499-restarts/). |
-| Chat integration | Lost its secret and was taken out of service. It was not repaired. |
+| Vault backup (restic, hourly) | Failed every hour from 3 Nov until a new repository took its first snapshot at 11:42 on 7 Nov |
+| Host backup (restic, nightly) | Failed every night from 4 to 9 Nov, six nights. New repository created on 9 Nov |
+| Backup history | The old vault repository was deleted and its password is lost, so its history is gone. The old host repository is kept but cannot be read with the credentials available |
+| Remaining copy | Time Machine kept running, so one full copy existed throughout. It sits on the same drive as both restic repositories |
+| Monitoring | The dead man switch reported the host down while it was up. Silent period not recorded |
+| Host identity | New overlay address, so services bound to the old one crashed on start. Remote access and overlay publishing off. Messaging sender list not migrated (fixed 3 Nov) |
+| Browser terminal | Down until 15 Nov ([INC-004](../INC-004-crash-loop-96499-restarts/)) |
 
-Every file on the host came back. The data lost was the old vault repository's history. The backup figures come from the job failures recorded in the change log and migration notes.
+Backup figures come from the job failures in the change log and migration notes.
 
 ## Detection
 
-The dead man switch fired, and the backup watchdog reported the failed nightly host backup. The time of the first alert is not recorded. The migration tool had reported success and every file was present. So the first alert was read as a network hiccup on the new machine. That reading was wrong.
-
-No alert is recorded for the hourly vault backup. Its failure was found on 7 Nov during a manual check, about four days after it started. The other faults surfaced one at a time as each service was used.
+The dead man switch fired and the backup watchdog reported the failed nightly host backup; the time of the first alert is not recorded. The migration tool had reported success and every file was present, so the first hypothesis was a transient network fault on the new host, which was ruled out. No alert route for the hourly vault backup is recorded, and its failure was found by a manual check on 7 Nov. Other faults surfaced as each service was used.
 
 ## Timeline
 
-All dates 2026, US Eastern (EST). Times of day were not recorded except where shown.
+All dates 2026, US Eastern (EST).
 
 | Date | Event |
 |---|---|
-| 1 Nov | Vault restore rehearsed in a second user account; it passes. A 13 step migration checklist is written. |
-| 3 Nov, 12:12 | Time Machine backup taken on the old host. |
-| 3 Nov | New host restored from that backup with the migration tool. Old host kept untouched as rollback. The hourly vault backup starts failing. The messaging channel rejects the owner, and the sender is approved again the same day. |
-| 3 Nov onward | Old overlay address replaced in launch configurations, dashboards, the metrics agent configuration and seven uptime monitors. Remote login and screen sharing turned on. Overlay publishing restored. |
-| 4 Nov | First failed nightly host backup. |
-| 7 Nov | Vault backup failure found during a manual check. New vault repository created; first snapshot at 11:42. A monitor push URL still on the old address is fixed. The chat integration is taken out of service. |
-| 9 Nov | New host backup repository created. Two snapshots taken; integrity check clean. |
-| By 13 Nov | Heartbeat check in URL and backup password restored in the active keychain. |
-| 15 Nov | Browser terminal fixed ([INC-004](../INC-004-crash-loop-96499-restarts/)). |
+| 1 Nov | Vault restore rehearsed in a second user account; it passes. A 13 step migration checklist is written |
+| 3 Nov, 12:12 | Time Machine backup taken on the old host |
+| 3 Nov | New host restored from that backup; old host kept as rollback. Vault backup starts failing. Overlay address replaced in launch configurations, dashboards, the metrics agent and seven uptime monitors. Remote access and publishing restored |
+| 4 Nov | First failed nightly host backup |
+| 7 Nov | Vault backup failure found. New vault repository; first snapshot at 11:42. One monitor push URL on the old address fixed. Chat integration taken out of service |
+| 9 Nov | New host backup repository. Two snapshots taken; `restic check` clean |
+| By 13 Nov | Heartbeat check in URL and backup password restored in the active keychain |
+| 15 Nov | Browser terminal fixed ([INC-004](../INC-004-crash-loop-96499-restarts/)) |
+| 17 Nov | Old host wiped after the new one passed its checks |
 
-The old host stayed in place as rollback until 17 Nov, two days after this period, and was then wiped.
+## Root cause analysis
 
-## Root cause
+The migration tool restored the old login keychain under a renamed file, locked with the old host's password. The keychain that services read on the new host held none of their secrets, and each script that needed one exited quietly. Host identity was a second class of fault: the new overlay address, and permissions and remote access settings the restore did not carry over.
 
-The migration tool restored the old login keychain under a renamed file, locked with the old host's password. The keychain the services read on the new host held none of their secrets. Each script that needed a secret exited quietly. The heartbeat could not read its check in URL, and neither backup job could read its repository password. One missing keychain became several separate failures.
+1. Why did the heartbeat and both backups stop? Their scripts could not read their secrets and exited.
+2. Why could they not read them? The active keychain on the new host was missing every service secret.
+3. Why was it missing them? The old keychain came back under a renamed file, locked with the old host's password.
+4. Why did one restore problem stop monitoring and backup together? Both read their secrets from that one keychain.
 
 ## Contributing factors
 
-1. The vault backup password was kept out of the transfer bundle on purpose, to travel by hand. The checklist's first step was to retrieve it from the old host and write it down. On 7 Nov the old password could not be confirmed. Whether that step was carried out is not recorded.
-2. The checklist named that one backup password. It did not name the host backup password, the heartbeat URL or any other service secret.
-3. Scripts that read a secret exited quietly when it was missing.
-4. Several services were bound to the overlay address, not to a name.
+1. One keychain held the secrets for monitoring and backup, which made it a single point of failure for both.
+2. The migration checklist named one backup password and no other service secret.
+3. The vault backup password was kept out of the transfer bundle by design, to travel by hand. On 7 Nov the old value could not be confirmed.
+4. Scripts that read a secret exited quietly when it was missing.
+5. Several services were bound to the overlay address, not to a name.
 
-## Resolution
+## Resolution and verification
 
-Missing secrets were recreated in the active keychain and permissions were granted again. Services were rebound to the new address, and remote access and overlay publishing were restored. Both restic jobs got new repositories with new passwords. Before the old host was wiped on 17 Nov, the heartbeat was confirmed reaching the external service and a backup was confirmed running to completion. The chat integration is the exception: it was taken out of service, and its secret has not been added back.
+Missing secrets were recreated in the active keychain, permissions granted again and services rebound to the new address. Both restic jobs got new repositories with new passwords. Verification: the new vault repository took its first snapshot on 7 Nov. The new host repository took two snapshots and passed `restic check` on 9 Nov. Before the old host was wiped on 17 Nov, the heartbeat was confirmed reaching the outside service and a backup was confirmed running to completion.
 
-## What went well
-
-- The alerting did its job: the dead man switch fired and the watchdog caught the failed host backup.
-- Time Machine kept running, so one copy existed throughout.
-- The old host stayed untouched as rollback until the new one passed every check.
-- The vault restore had been rehearsed two days before the move.
-
-## What went poorly
-
-- Each missing piece surfaced as a separate failure, over about a week.
-- The vault backup history from before the move is lost, and the host backup history cannot be read with the credentials available.
-- The host backup failed for six nights before it was fixed.
-- The vault backup failure was found by hand, about four days in.
-- The first alert was read as a network hiccup.
-- This was the second time a heartbeat went quiet because of a credential store problem, after [INC-001](../INC-001-heartbeat-reported-success-while-down/).
-
-## Action items
+## Corrective and preventive actions
 
 | Action | Type | Status | Verification |
 |---|---|---|---|
-| Restore the heartbeat URL and set new passwords for both backup jobs in the active keychain | Mitigate | Done | Heartbeat reached the external service; a backup ran to completion; the new host repository passed an integrity check on 9 Nov |
-| Take the chat integration out of service | Mitigate | In place | Recorded as removed on 7 Nov in the inventory. No check is recorded |
-| Run a daily login self check before the morning scheduled jobs | Detect | In place | Runs daily. No deliberate failure test is recorded |
-| Add a post migration checklist to the README troubleshooting playbook | Prevent | Done | Published in the README. Not yet used on a migration |
-| Turn the checklist into a tested runbook, with a restore test from both backup tools (roadmap item 3) | Prevent | Open | None yet |
-| Make jobs fail loudly on missing secrets (roadmap item 4) | Detect | Open | None yet |
-| Replace the single keychain with a secrets vault (roadmap item 5) | Prevent | Open | None yet |
-| Add a second physical backup medium and revive the off site copy with alerting (roadmap items 1 and 2) | Mitigate | Open | The 28 Nov 2026 inventory still shows Time Machine and both restic repositories on one drive |
+| Restore the heartbeat URL and set new passwords for both backup jobs | Mitigate | Done | Heartbeat reached the outside service; a backup ran to completion; `restic check` clean on 9 Nov |
+| Keep the old host as rollback until heartbeat and backup pass on the new one | Mitigate | Done | Old host wiped on 17 Nov, after both checks |
+| Take the chat integration that lost its secret out of service | Mitigate | In place | Recorded as removed on 7 Nov. No check recorded |
+| Run a daily login self check before the morning scheduled jobs | Detect | In place | Runs daily. No deliberate failure test recorded |
+| Publish a post migration checklist covering keychain, permissions, overlay address, publishing and end to end checks | Prevent | Done | Published in the README troubleshooting playbook. Not yet used on a migration |
+| Turn the checklist into a tested runbook with a restore test from both backup tools (roadmap item 3) | Prevent | Open | None yet |
+| Make jobs fail loudly on missing secrets, and replace the single keychain with a secrets vault (roadmap items 4 and 5) | Prevent | Open | None yet |
+| Add a second physical backup medium and an off site copy (roadmap items 1 and 2) | Prevent | Open | Every backup is still on one drive |
 
-## Open questions
+## What I learned
 
-- When did the dead man switch first fire, and on what date was the heartbeat restored? Only "by 13 Nov" is recorded.
-- Did anything watch the hourly vault backup? Its failure was found by a manual check.
-- Was the checklist's first step, writing down the vault backup password, carried out?
-- Can the old host backup repository still be read? The renamed keychain from the old host was last recorded as unopened on the new host. If it holds the old password, opening it with the old host's login password would recover that history. This is an inference, not a tested path.
+- Secrets are state, and a file level restore does not migrate them. Every file came back and no usable secret did, so secrets need their own inventory, migration step and restore test.
+- A backup is only as recoverable as the credential that opens it. The old vault history was lost with its password, so repository passwords need a copy that does not depend on the host being replaced.
+- One credential store is one failure domain. A single locked keychain stopped the heartbeat and both backups on the same day, which is why a secrets vault is on the roadmap.
+- A migration is finished when end to end checks pass, not when the tool reports success. The tool reported success on day one; keeping the old host as rollback until the heartbeat and a backup passed is what made the recovery safe.
 
-## Lessons
-
-- Restoring a host from backup brought back every file and none of its operational identity. Keychain access, privacy permissions, the overlay address, overlay publishing and remote access were each rebuilt by hand, one failure at a time.
-- One keychain held the secrets for both monitoring and backup, so one restore problem took out both. Services bound to an address broke the same day the address changed. Binding them to a stable name could avoid that, but it has not been tested here.
+Skills shown: hardware migration with rollback, macOS keychain secrets management, restic backup repositories and integrity checks, dead man switch monitoring, overlay networking.

@@ -2,6 +2,8 @@
 
 Ten failures in this home lab, each with its own report in one format: header table, executive summary, impact, detection, timeline, root cause analysis, contributing factors, resolution and verification, corrective and preventive actions, and what I learned. They are written from the change log, backup notes, security notes and alerts kept at the time. Where a time, a number or a cause was not recorded, the report says "Not recorded" and does not estimate.
 
+Each [monthly operations review](../monthly/README.md) names one of these as its incident of the month, and the [engineering journal](../journal/README.md) holds the dated log of changes and findings around them.
+
 ## Index
 
 | ID | Period | Title | Severity | Status | Root cause | Control added |

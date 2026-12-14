@@ -16,6 +16,7 @@ This document is the public edition. It covers architecture, design reasoning, a
 - [Design principles](#design-principles)
 - [Lessons learned](#lessons-learned)
 - [Incidents](#incidents)
+- [Operations](#operations)
 - [Troubleshooting playbook](#troubleshooting-playbook)
 - [Performance notes](#performance-notes)
 - [Roadmap](#roadmap)
@@ -216,6 +217,16 @@ These are drawn from actual failures in this environment rather than from hypoth
 | [INC-008](incidents/INC-008-expired-tls-certificate-blocked-browsers-for-a-week/) | 3 to 10 Dec 2026 | Expired TLS certificate blocked every browser from the web console for a week | SEV3 | Resolved | Renewal was a manual step with no alert. It is now a daily job that checks the key and the certificate the console serves. |
 | [INC-009](incidents/INC-009-chat-gateway-auth-failed-on-borrowed-login/) | 7 Dec 2026 | Chat gateway authentication failed on a borrowed 20 KB login it could not refresh | SEV3 | Resolved | The gateway borrowed another tool's login, too large for it to refresh, and had no credentials when it expired. It now has its own. |
 | [INC-010](incidents/INC-010-web-app-http-500-from-stale-server-process/) | Found 10 Dec 2026 | Web app page returned HTTP 500 from a stale server process | SEV3 | Mitigated | A server process running since 8 Nov, older than the last frontend build, got a permission error reading the built page. A restart fixed it. |
+
+---
+
+## Operations
+
+The lab's operating record lives in three places:
+
+- [incidents/](incidents/README.md): one report per incident, with impact, timeline, root cause and corrective actions.
+- [monthly/](monthly/README.md): one review per month, published on the 1st, with the incident of the month and that month's backup, monitoring, hardening and automation work. August to December 2026 were written in December 2026 from the change log and notes kept at the time.
+- [journal/](journal/README.md): the dated engineering log behind both, one line per change or finding.
 
 ---
 

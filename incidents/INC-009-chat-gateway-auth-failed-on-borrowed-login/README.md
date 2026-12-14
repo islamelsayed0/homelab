@@ -18,6 +18,7 @@ At 22:58 EST on 7 Dec 2026 a message to the chat gateway got an authentication e
 
 - A message sent at 22:58 got an authentication error in place of an answer. How many other messages were affected is not recorded.
 - The fault was older than that message. Whenever the borrowed login expired, the gateway had no credentials. How often that happened before 7 Dec is not recorded.
+- The gateway also runs the lab's scheduled jobs, including the backup watchdog from [INC-007](../INC-007-backups-stopped-13-days-alerts-unread/), the alert forwarding from [INC-006](../INC-006-device-monitoring-failed-21676-times/) and the certificate renewal from [INC-008](../INC-008-expired-tls-certificate-blocked-browsers-for-a-week/). Whether any of them needed this login, or failed with it, is not recorded.
 - The phone messaging channel itself was healthy throughout.
 - No data loss is recorded.
 
@@ -37,7 +38,7 @@ All times US Eastern (EST).
 
 ## Root cause
 
-The gateway read its provider login from an item that belonged to another command line tool. That tool keeps its connector tokens in the same item, which makes it about 20 KB. The limit is 4,095 bytes, so the gateway would not refresh the login. Each time the borrowed login expired, the gateway was left with no working credentials and answered with an authentication error.
+The gateway read its provider login from an item that belonged to another command line tool. That tool keeps its connector tokens in the same item, which makes it about 20 KB. The limit is 4,095 bytes, so the gateway would not refresh the login. Each time the borrowed login expired, the gateway was left with no working credentials. On 7 Dec that showed as an authentication error in reply to a message.
 
 ## Contributing factors
 
@@ -53,7 +54,7 @@ The fallback has the same size problem, so it can only help while the other tool
 
 ## What went well
 
-- The failure showed up as an error reply, not as silence.
+- The failure showed up on the phone as an error reply, and the fix is in the same day's change log entry.
 - The fix kept the borrowed login as a fallback instead of removing it.
 
 ## What went poorly
@@ -65,7 +66,7 @@ The fallback has the same size problem, so it can only help while the other tool
 | Action | Type | Status | Verification |
 |---|---|---|---|
 | Give the gateway its own login, first in priority, with the borrowed login as fallback | Prevent | Done | A login refresh returned status ok |
-| Check the gateway's own login in the daily login self check | Detect | Open | Not recorded whether the self check covers it. Since 19 Nov 2026 it checks the other tool's web session |
+| Check the gateway's own login in the daily login self check | Detect | Open | None yet. Proposed in this report. Whether the self check covers it is not recorded; since 19 Nov 2026 it checks the other tool's web session |
 
 ## Open questions
 
@@ -73,7 +74,7 @@ The fallback has the same size problem, so it can only help while the other tool
 - Where does the 4,095 byte limit come from: the gateway's refresh code or the credential store?
 - Which of the two logins did the refresh test cover?
 - At what time was the fix made?
-- Were the gateway's scheduled jobs affected as well as replies?
+- Were the gateway's scheduled jobs affected as well as replies? If the backup watchdog or the alert forwarding depended on this login, this is SEV2 under the scale in the [index](../README.md#severity-scale).
 
 ## Lessons
 

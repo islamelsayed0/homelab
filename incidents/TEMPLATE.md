@@ -3,7 +3,7 @@
 <!--
 How to use this template
 
-- Copy this file to INC-NNN-short-slug.md and add a row to README.md in this folder.
+- Copy this file to INC-NNN-short-slug/README.md. In the copy, change the severity scale link to ../README.md#severity-scale. Add a row to README.md in this folder and to the table in the root README.
 - Build the timeline from records before writing any prose. Keep a private sources file (claim, source) outside this repository.
 - Write the Summary last. It goes first and says what failed, the window, how much was affected, the cause, and the current status.
 - Write in the past tense. Use roles ("the owner", "the control plane host"), never names, and never name a person as a cause.

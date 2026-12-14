@@ -75,7 +75,7 @@ The uplink was seated fully and the redundant run removed. Loop prevention was e
 ## Open questions
 
 - When did this happen? Only "before 13 Aug 2026" is recorded.
-- Did the loop affect anything beyond the one machine, such as household internet? If it did, this is SEV1 under the scale in the [index](README.md#severity-scale).
+- Did the loop affect anything beyond the one machine, such as household internet? If it did, this is SEV1 under the scale in the [index](../README.md#severity-scale).
 - The devices on this switch moved to a different switch on 11 Dec 2026. Is loop prevention on there?
 - Are the cables labeled? The README says yes; the 28 Nov 2026 review lists labeling as a task.
 

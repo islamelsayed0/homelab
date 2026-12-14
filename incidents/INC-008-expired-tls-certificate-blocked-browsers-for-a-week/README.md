@@ -57,7 +57,7 @@ The same day a daily renewal job went in, at 04:15. When 21 days or fewer are le
 ## What went poorly
 
 - The console was unusable from any browser for about a week.
-- No alert fired before or after the expiry.
+- No alert before or after the expiry is recorded.
 
 ## Action items
 
@@ -65,7 +65,7 @@ The same day a daily renewal job went in, at 04:15. When 21 days or fewer are le
 |---|---|---|---|
 | Renew the certificate by hand and restart the console | Mitigate | Done | New certificate runs to 2 Feb 2027. No browser check is recorded |
 | Renew daily when 21 days or fewer are left, check the key matches, keep the previous pair, restart the console and confirm it serves the new certificate | Prevent | In place | Not yet exercised. With the 21 day threshold, the first renewal falls around 12 Jan 2027 |
-| Alert on certificate expiry from a check that does not depend on the renewal job | Detect | Open | None yet |
+| Alert on certificate expiry from a check that does not depend on the renewal job | Detect | Open | None yet. Proposed in this report, not yet on the roadmap |
 
 ## Open questions
 

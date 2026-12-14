@@ -64,8 +64,8 @@ On 10 Dec the process wrapper started by the supervisor was stopped, and the sup
 | Action | Type | Status | Verification |
 |---|---|---|---|
 | Restart the server process | Mitigate | Done | Page, API and overlay link answered 200 |
-| Restart the server as part of each frontend build | Prevent | Open | None yet |
-| Check the page, not only the API, in uptime monitoring | Detect | Open | None yet. Whether a monitor covers this app is not recorded |
+| Restart the server as part of each frontend build | Prevent | Open | None yet. Proposed in this report, not yet on the roadmap |
+| Check the page, not only the API, in uptime monitoring | Detect | Open | None yet. Proposed in this report. Whether a monitor covers this app is not recorded |
 
 ## Open questions
 

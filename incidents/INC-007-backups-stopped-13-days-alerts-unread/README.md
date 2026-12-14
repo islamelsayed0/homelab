@@ -12,13 +12,13 @@
 
 ## Summary
 
-From 21 Sep to 4 Oct 2026 the control plane host took no backups, because the drive that holds both backup layers was disconnected. Restic logged the missing volume on the nights it ran, but its alerts went only to a chat channel nobody was reading, and Time Machine failed silently. Since 4 Oct the drive is back, a restore test has passed and a daily watchdog texts the phone; no data loss is recorded.
+From 21 Sep to 4 Oct 2026 the control plane host took no backups, because the drive that holds both backup layers was disconnected. Restic logged the missing volume on the nights it ran, but its alerts went only to a chat channel that was not being read, and Time Machine failed silently. Since 4 Oct the drive is back, a restore test has passed and a daily watchdog texts the phone when the last good backup is over 30 hours old; no data loss is recorded.
 
 ## Impact
 
 - Neither backup layer took a backup for 13 days. The window, 21 Sep to 4 Oct, is the one given in the backup notes.
 - No data loss is recorded. Any file version that existed only inside the window has no backup.
-- The fix found a second gap: several directories were not in the nightly restic set at all. They were the knowledge vault, the agent runtime's configuration and scheduled jobs, SSH keys, the setup documents and one app's database. They were added on 4 Oct. Until then their only backup was Time Machine, which was also down in this window.
+- Five directories were not in the nightly restic set at all until 4 Oct, when they were added: the knowledge vault, the chat gateway's configuration and scheduled jobs, SSH keys, the setup documents and one app's database. Time Machine copies the whole machine, so it was most likely their only backup before then, and it was down in this window too.
 
 ## Detection
 
@@ -48,11 +48,11 @@ The external drive that holds both backup layers was disconnected. Restic and Ti
 1. Both backup layers are on the same drive.
 2. Restic's failure alerts went only to a monitoring chat channel that was not being read.
 3. Time Machine could not mount its destination and raised no alert.
-4. No backup logs exist for 22 Sep to 1 Oct. If the job did not run on those nights, as the notes infer, it sent no failure alert either, not even to the unread channel. This is an inference.
+4. No backup logs exist for 22 Sep to 1 Oct. If the job did not run on those nights, as the notes infer, it sent no failure alert either, not even to the unread channel.
 
 ## Resolution
 
-On 4 Oct the drive was reconnected and catch up backups ran for both layers. A restore test then pulled one app's data directory and the agent runtime's scheduled jobs file from a restic snapshot. The restored database passed an SQLite integrity check, and the jobs file parsed. A `restic check` across all 28 snapshots found no errors.
+On 4 Oct the drive was reconnected and catch up backups ran for both layers. A restore test then pulled one app's data directory and the chat gateway's scheduled jobs file from a restic snapshot. The restored database passed an SQLite integrity check, and the jobs file parsed. A `restic check` across all 28 snapshots found no errors.
 
 The same work fixed two other problems in the restic job:
 
@@ -63,16 +63,16 @@ A new watchdog runs daily at 07:30. It texts the phone only when the last succes
 
 ## What went well
 
-- The drive came back intact. Both layers caught up, and the restore test passed the same day.
-- The fix found the directories missing from the restic set and the split snapshot groups.
+- Both layers caught up the same day, and `restic check` found no errors in any of the 28 snapshots.
+- The same day's work closed two older gaps in the restic job: the five missing directories and the split snapshot groups.
 - The new watchdog sends to the phone, not to the unread channel.
 
 ## What went poorly
 
 - There were no backups for 13 days, and no alert reached anyone.
-- The alerts that did go out went to a channel nobody read.
+- The alerts that did go out went to a channel that was not being read.
 - Time Machine failed silently.
-- Several directories that matter had no restic copy until this fix.
+- Five directories had no restic copy until 4 Oct.
 
 ## Action items
 
@@ -84,7 +84,7 @@ A new watchdog runs daily at 07:30. It texts the phone only when the last succes
 | Pin the backup host name and group retention by host | Prevent | In place | No later check is recorded |
 | Text the phone daily at 07:30 when the last successful restic run is over 30 hours old or the last run failed | Detect | In place | Silent on 11 Dec 2026 after a successful 03:00 run. No deliberate failure test is recorded |
 | Run a restore test every month | Process | Open | Done once, on 4 Oct 2026, per the open items list |
-| Add an off site restic copy and a second physical medium (roadmap items 1 and 2) | Prevent | Open | The open items list still shows every backup on one drive next to the host |
+| Add a second physical backup medium and revive the off site copy with alerting (roadmap items 1 and 2) | Prevent | Open | The open items list still shows every backup on one drive next to the host |
 
 ## Open questions
 
@@ -96,5 +96,5 @@ A new watchdog runs daily at 07:30. It texts the phone only when the last succes
 
 ## Lessons
 
-- Restic did report the failure on the nights it ran. The report went to a channel nobody read, so for 13 days it changed nothing.
+- An alert route is only as good as the channel at the end of it. Restic did report the failure on the nights it ran, to a channel that was not being read, so for 13 days the alerts changed nothing.
 - Both layers stopped together because both depend on one drive. That is why a second physical medium is first on the [roadmap](../../README.md#roadmap).

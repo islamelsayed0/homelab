@@ -12,19 +12,19 @@
 
 ## Summary
 
-From 6 Jul to 4 Oct 2026 the monitoring collector's overlay device inventory stayed frozen, after 21,676 failed reads. Without `PWD`, which the scheduler does not set, the overlay's command line tool printed an error and exited 0, and the collector parsed the error as JSON. The fix passes `PWD`; the first good run updated all six devices and raised a new device alert for a Windows machine on the overlay since July.
+From 6 Jul to 4 Oct 2026 the monitoring collector's read of the overlay device list broke on every run, 21,676 times, and its device inventory stayed frozen. Without `PWD`, which the scheduler does not set, the overlay's command line tool printed an error and exited 0, and the collector parsed the error as JSON. The fix passes `PWD`; the first good run updated all six devices and raised a new device alert for a Windows machine on the overlay since July.
 
 ## Impact
 
 - The overlay device inventory did not change for about three months. The failure was logged every 5 minutes, 21,676 times in all. The count comes from the collector's log.
-- The new device alert compares against that inventory, so it could not fire in the window. When collection worked again, the first run raised it for a Windows machine that had been on the overlay since July. Collection had been broken the whole time it was there, so it was never recorded.
+- The new device alert works from the collected device list, so it did not fire for anything that joined in the window. When collection worked again, the first run raised it for a Windows machine that had been on the overlay since July. Collection had been broken the whole time it was there, so it was never recorded.
 - The collector has no overlay device history for the window.
 - The other collection steps are not recorded as failing.
 - No outage and no data loss are recorded.
 
 ## Detection
 
-How the failure was noticed is not recorded. No alert on it is recorded. The error sat in the collector's log every 5 minutes for about three months.
+How the failure was noticed is not recorded. The collector has seven alert rules, and going by their names none of them covers a failed collection step; no alert on the parse errors is recorded. The error sat in the collector's log every 5 minutes for about three months.
 
 The backup copy of the edited collector file and the compressed old log are both dated 4 Oct. That is the day the backup drive was reconnected in [INC-007](../INC-007-backups-stopped-13-days-alerts-unread/). The change log and the security notes record the fix under 6 Oct, the day that notes folder was created. This report uses 4 Oct.
 
@@ -49,7 +49,7 @@ The cause was confirmed by test: the same Python call, run under a test schedule
 
 1. The command line tool exited 0 after printing an error, so the exit code reported success.
 2. The collector logged only the parse error, not the text it had received. The log never showed the tool's message.
-3. The failure was logged 21,676 times, and no alert on it is recorded.
+3. None of the collector's alert rules covers a failed collection step, so 21,676 logged failures raised no recorded alert.
 
 ## Resolution
 
@@ -75,7 +75,7 @@ On 6 Oct a new job began forwarding new collector alerts to the phone every 15 m
 | Pass `PWD` and `SHLVL` to every command the collector runs | Prevent | Done | Fault reproduced and cleared with a test scheduler job; a scheduled run then updated all six devices |
 | Log the actual output when a command returns something other than JSON | Detect | In place | No later failure is recorded to show it working |
 | Forward new collector alerts to the phone every 15 minutes | Detect | In place | Running since 6 Oct; its first run set a baseline. No deliberate test alert is recorded |
-| Alert when a collection step keeps failing | Detect | Open | None yet |
+| Alert when a collection step keeps failing | Detect | Open | None yet. Proposed in this report, not yet on the roadmap |
 
 ## Open questions
 
@@ -86,5 +86,5 @@ On 6 Oct a new job began forwarding new collector alerts to the phone every 15 m
 
 ## Lessons
 
-- Exit code 0 proved nothing here. The tool printed an error and exited 0 for three months, and the collector believed it. The collector now logs what it actually got.
-- This is the same shape as [INC-001](../INC-001-heartbeat-reported-success-while-down/): a job that reported success while doing nothing.
+- Exit code 0 proved nothing here. The tool printed an error and exited 0 for three months, and the collector took the exit code as success. The heartbeat in [INC-001](../INC-001-heartbeat-reported-success-while-down/) failed the same way, logging success while posting to nothing. The collector now logs the output it actually got.
+- A log line is not an alert. The collector wrote the failure down 21,676 times, and none of its alert rules read those lines.

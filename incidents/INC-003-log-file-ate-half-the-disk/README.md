@@ -23,7 +23,7 @@ On 1 Nov 2026, during a disk cleanup before the hardware move, a 26 GB metrics a
 
 ## Detection
 
-No alert is recorded, either for the file or for the fall in free space. The file was found by hand on 1 Nov, during a disk cleanup ahead of the hardware move in [INC-002](INC-002-migration-moved-everything-except-secrets.md). The metrics agent looked healthy, so the search started with caches and downloads.
+No alert is recorded, either for the file or for the fall in free space. The file was found by hand on 1 Nov, during a disk cleanup ahead of the hardware move in [INC-002](../INC-002-migration-moved-everything-except-secrets/). The metrics agent looked healthy, so the search started with caches and downloads.
 
 ## Timeline
 
@@ -34,7 +34,7 @@ All dates 2026, US Eastern. Times of day were not recorded.
 | Not recorded | The `apps.plugin` collector starts logging a permission error on every attempt. |
 | 1 Nov | Free space found down by roughly half. Caches and downloads checked first. |
 | 1 Nov | The 26 GB metrics agent log found. File truncated. Collector and access log output turned off in the agent's configuration, with a backup of the original file kept. Agent restarted; dashboard confirmed working. |
-| 3 Nov | Host moves to new hardware ([INC-002](INC-002-migration-moved-everything-except-secrets.md)). |
+| 3 Nov | Host moves to new hardware ([INC-002](../INC-002-migration-moved-everything-except-secrets/)). |
 
 ## Root cause
 

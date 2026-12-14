@@ -12,7 +12,7 @@
 
 ## Summary
 
-On 3 Nov 2026 the control plane host moved to new hardware, and its login keychain came back locked, so services found none of their secrets. The heartbeat went silent, the vault backup failed from 3 to 7 Nov and the host backup from 4 to 9 Nov; the old vault repository was deleted, so its history is lost, and the old host repository cannot be read with the credentials available. By 15 Nov every affected service worked again, the browser terminal last ([INC-004](INC-004-service-crash-looped-twelve-days.md)), except one chat integration that was taken out of service.
+On 3 Nov 2026 the control plane host moved to new hardware, and its login keychain came back locked, so services found none of their secrets. The heartbeat went silent, the vault backup failed from 3 to 7 Nov and the host backup from 4 to 9 Nov; the old vault repository was deleted, so its history is lost, and the old host repository cannot be read with the credentials available. By 15 Nov every affected service worked again, the browser terminal last ([INC-004](../INC-004-service-crash-looped-twelve-days/)), except one chat integration that was taken out of service.
 
 ## Impact
 
@@ -26,7 +26,7 @@ On 3 Nov 2026 the control plane host moved to new hardware, and its login keycha
 | Overlay address | The host came back with a new overlay address. Services bound to the old address crashed on start. |
 | Remote access | Remote login, screen sharing and overlay publishing were off after the move. |
 | Messaging | The phone messaging channel rejected the owner's messages because its approved sender list did not migrate. Fixed on 3 Nov. |
-| Browser terminal | Down until 15 Nov. See [INC-004](INC-004-service-crash-looped-twelve-days.md). |
+| Browser terminal | Down until 15 Nov. See [INC-004](../INC-004-service-crash-looped-twelve-days/). |
 | Chat integration | Lost its secret and was taken out of service. It was not repaired. |
 
 Every file on the host came back. The data lost was the old vault repository's history. The backup figures come from the job failures recorded in the change log and migration notes.
@@ -51,7 +51,7 @@ All dates 2026, US Eastern (EST). Times of day were not recorded except where sh
 | 7 Nov | Vault backup failure found during a manual check. New vault repository created; first snapshot at 11:42. A monitor push URL still on the old address is fixed. The chat integration is taken out of service. |
 | 9 Nov | New host backup repository created. Two snapshots taken; integrity check clean. |
 | By 13 Nov | Heartbeat check in URL and backup password restored in the active keychain. |
-| 15 Nov | Browser terminal fixed ([INC-004](INC-004-service-crash-looped-twelve-days.md)). |
+| 15 Nov | Browser terminal fixed ([INC-004](../INC-004-service-crash-looped-twelve-days/)). |
 
 The old host stayed in place as rollback until 17 Nov, two days after this period, and was then wiped.
 
@@ -84,7 +84,7 @@ Missing secrets were recreated in the active keychain and permissions were grant
 - The host backup failed for six nights before it was fixed.
 - The vault backup failure was found by hand, about four days in.
 - The first alert was read as a network hiccup.
-- This was the second time a heartbeat went quiet because of a credential store problem, after [INC-001](INC-001-monitoring-silently-dead.md).
+- This was the second time a heartbeat went quiet because of a credential store problem, after [INC-001](../INC-001-monitoring-silently-dead/).
 
 ## Action items
 

@@ -12,7 +12,7 @@
 
 ## Summary
 
-From 3 to 15 Nov 2026 the browser terminal on the control plane host refused connections, because its login secret did not survive the hardware move in [INC-002](INC-002-migration-moved-everything-except-secrets.md). The start script exited with code 44 on every start and the supervisor restarted it 96,499 times, with no alert on that count recorded; nothing else depended on the service. A new secret was created and the login tested on 15 Nov, so the incident is resolved.
+From 3 to 15 Nov 2026 the browser terminal on the control plane host refused connections, because its login secret did not survive the hardware move in [INC-002](../INC-002-migration-moved-everything-except-secrets/). The start script exited with code 44 on every start and the supervisor restarted it 96,499 times, with no alert on that count recorded; nothing else depended on the service. A new secret was created and the login tested on 15 Nov, so the incident is resolved.
 
 ## Impact
 

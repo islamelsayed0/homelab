@@ -91,4 +91,4 @@ The control plane host stayed up during those 20 hours. Had it failed, the one m
 ## Lessons
 
 - The check that lives outside the system it watches needs its own test. Here it was the only outside check, and it was broken while the job reported success.
-- The same shape, a wrong or missing secret followed by a quiet exit, came back in [INC-002](INC-002-migration-moved-everything-except-secrets.md) and [INC-004](INC-004-service-crash-looped-twelve-days.md).
+- The same shape, a wrong or missing secret followed by a quiet exit, came back in [INC-002](../INC-002-migration-moved-everything-except-secrets/) and [INC-004](../INC-004-service-crash-looped-twelve-days/).

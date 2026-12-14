@@ -206,11 +206,11 @@ These are drawn from actual failures in this environment rather than from hypoth
 
 | ID | Date or period | Title | Severity | Status | Summary |
 |---|---|---|---|---|---|
-| [INC-001](incidents/INC-001-monitoring-silently-dead.md) | Before 13 Aug 2026 | Monitoring that was silently dead | SEV2 | Resolved | A placeholder in the credential store sent the heartbeat nowhere for about 20 hours while the job reported success. |
-| [INC-002](incidents/INC-002-migration-moved-everything-except-secrets.md) | 3 to 15 Nov 2026 | A migration that moved everything except the secrets | SEV1 | Resolved | A hardware move restored every file but no usable secrets. The heartbeat and both restic backups broke; the old vault repository was deleted and the old host repository cannot be read with the credentials available. |
-| [INC-003](incidents/INC-003-log-file-ate-half-the-disk.md) | Found 1 Nov 2026 | An uncapped metrics log reached 26 GB | SEV3 | Mitigated | A metrics plugin logged a permission error about a thousand times a second into an uncapped log that reached 26 GB. |
-| [INC-004](incidents/INC-004-service-crash-looped-twelve-days.md) | 3 to 15 Nov 2026 | A service that crash looped for twelve days | SEV3 | Resolved | The browser terminal lost its login secret in the hardware move and was restarted 96,499 times before it was fixed. |
-| [INC-005](incidents/INC-005-broadcast-storm-cabling-loop.md) | Before 13 Aug 2026 | An unseated uplink and a cabling loop found during setup | SEV3 | Resolved | A missing address lease traced to an unseated uplink. Tracing it also found a cable loop between two switch ports; its effect was not recorded. |
+| [INC-001](incidents/INC-001-monitoring-silently-dead/) | Before 13 Aug 2026 | Monitoring that was silently dead | SEV2 | Resolved | A placeholder in the credential store sent the heartbeat nowhere for about 20 hours while the job reported success. |
+| [INC-002](incidents/INC-002-migration-moved-everything-except-secrets/) | 3 to 15 Nov 2026 | A migration that moved everything except the secrets | SEV1 | Resolved | A hardware move restored every file but no usable secrets. The heartbeat and both restic backups broke; the old vault repository was deleted and the old host repository cannot be read with the credentials available. |
+| [INC-003](incidents/INC-003-log-file-ate-half-the-disk/) | Found 1 Nov 2026 | An uncapped metrics log reached 26 GB | SEV3 | Mitigated | A metrics plugin logged a permission error about a thousand times a second into an uncapped log that reached 26 GB. |
+| [INC-004](incidents/INC-004-service-crash-looped-twelve-days/) | 3 to 15 Nov 2026 | A service that crash looped for twelve days | SEV3 | Resolved | The browser terminal lost its login secret in the hardware move and was restarted 96,499 times before it was fixed. |
+| [INC-005](incidents/INC-005-broadcast-storm-cabling-loop/) | Before 13 Aug 2026 | An unseated uplink and a cabling loop found during setup | SEV3 | Resolved | A missing address lease traced to an unseated uplink. Tracing it also found a cable loop between two switch ports; its effect was not recorded. |
 
 ---
 

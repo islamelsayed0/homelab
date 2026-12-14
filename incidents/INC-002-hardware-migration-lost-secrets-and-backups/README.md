@@ -80,7 +80,7 @@ Missing secrets were recreated in the active keychain, permissions granted again
 | Keep the old host as rollback until heartbeat and backup pass on the new one | Islam Elsayed | Mitigate | Done | Old host recorded as wiped on 17 Nov, after both checks |
 | Take the chat integration that lost its secret out of service | Islam Elsayed | Mitigate | In place | Recorded as removed on 7 Nov. No check recorded |
 | Run a daily login self check before the morning scheduled jobs | Islam Elsayed | Detect | In place | Runs daily. No deliberate failure test recorded |
-| Publish a post migration checklist covering keychain, permissions, overlay address, publishing and end to end checks | Islam Elsayed | Prevent | Done | Published in the README troubleshooting playbook. Not yet used on a migration |
+| Publish a post migration checklist covering keychain, permissions, overlay address, publishing and end to end checks | Islam Elsayed | Prevent | Done | Published in the [troubleshooting guide](../../architecture/troubleshooting.md#after-moving-a-host-to-new-hardware). Not yet used on a migration |
 | Turn the checklist into a tested runbook with a restore test from both backup tools (roadmap item 3) | Islam Elsayed | Prevent | Open | None yet |
 | Make jobs fail loudly on missing secrets, and replace the single keychain with a secrets vault (roadmap items 4 and 5) | Islam Elsayed | Prevent | Open | None yet |
 | Add a second physical backup medium and an off site copy (roadmap items 1 and 2) | Islam Elsayed | Prevent | Open | Every backup is still on one drive |

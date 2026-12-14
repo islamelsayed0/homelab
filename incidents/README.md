@@ -79,4 +79,4 @@ The scale is sized for a home lab where the household is the customer.
 |---|---|
 | Done | Completed and checked. The Verification column says how. |
 | In place | Built or adopted as a practice, with no recorded test. |
-| Open | Not done. Most open items are numbered entries on the [roadmap](../README.md#roadmap). |
+| Open | Not done. Most open items are numbered entries on the [roadmap](../architecture/README.md#roadmap). |

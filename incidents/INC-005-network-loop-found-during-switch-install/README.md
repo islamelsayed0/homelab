@@ -1,4 +1,4 @@
-# INC-005: An unseated uplink and a cabling loop found during setup
+# INC-005: Network loop and loose uplink found during switch install
 
 | Field | Value |
 |---|---|

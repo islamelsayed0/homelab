@@ -1,6 +1,6 @@
 # Home Lab: Architecture, Operations, and Lessons
 
-A working home lab built as a study platform for Linux and cloud certification, a smart home control plane, and a place to practice the operational habits that production environments actually require: monitoring, alerting, backup discipline, and change control. The operational practices here carry over from professionally managing a mixed OS fleet of over 1,000 endpoints, which is where most of them were learned under real consequences.
+A working home lab with three jobs: a Linux and virtualization practice environment, a smart home control plane, and a place to keep up the operational habits that production environments require (monitoring, alerting, backup discipline and change control).
 
 This document is the public edition. It covers architecture, design reasoning, and the mistakes worth writing down. Operational specifics such as addressing, device inventory, and physical security details are deliberately excluded. See [What this document does not cover](#what-this-document-does-not-cover).
 
@@ -38,13 +38,13 @@ The rule that falls out of this: **anything the household depends on is producti
 
 ## Layer 0: Physical and network
 
-A self built rack carrying the compute node, the control plane host, and the wired distribution layer. Internet is 1 Gbps symmetric fiber. In November 2026 the ISP supplied router and the consumer wireless mesh were both replaced by one UniFi stack: a gateway that takes the handoff from the optical terminal and does routing, DHCP, and NAT, and managed access points for wireless. The same platform carries the cameras and the doorbell. One controller now sees the gateway, the wireless, and those devices, where before there were two vendors and two apps. Cameras and a doorbell are household services, so they fall under the production rule from the first day.
+A self built rack carrying the compute node, the control plane host, and the wired distribution layer. Internet service is 5 Gbps fiber, installed in September 2026 in place of the earlier 1 Gbps service. In November 2026 the ISP supplied router and the consumer wireless mesh were both replaced by one UniFi stack: a gateway that takes the handoff from the optical terminal and does routing, DHCP, and NAT, and managed access points for wireless. One controller now sees the gateway and the wireless, where before there were two vendors and two apps. The cameras and the doorbell are a separate camera system with their own hub, not part of that platform, but they sit on the home network. They are household services, so they fall under the production rule from the first day.
 
 ![Network and service topology](diagrams/network_topology.svg)
 
 Remote access is a Tailscale overlay and nothing else. There is no inbound port forwarding anywhere in the environment. This is a deliberate constraint rather than a limitation: it removes an entire category of exposure and it costs nothing in usability.
 
-**One exception, stated plainly.** The knowledge vault's MCP server is reachable from the public internet through the overlay's funnel feature, because hosted chat apps cannot join a private tailnet. It is a single endpoint, it sits behind OAuth with an unguessable path, and it refuses every request without a token. Everything else, including every dashboard and the hypervisor, is reachable only from inside the overlay.
+**One exception, stated plainly.** The knowledge vault's MCP server is reachable from the public internet through the overlay's funnel feature, because hosted chat apps cannot join a private overlay network. It is a single endpoint, it sits behind OAuth with an unguessable path, and it refuses every request without a token. Everything else, including every dashboard and the hypervisor, is reachable only from inside the overlay.
 
 **The honest state of this layer:** the wired network currently runs as a single flat segment, and that is a configuration choice rather than a hardware limitation. The switch is a managed unit supporting 802.1Q and port based VLANs along with loop prevention, so the capability is present and simply unused today. A port based VLAN design is already worked out: trusted compute and storage grouped into one segment, separated from a general purpose lane, with both sharing the uplink so internet access is preserved for every device.
 
@@ -52,7 +52,7 @@ Configuration is deliberately deferred until the storage device that justifies t
 
 That reasoning has a new problem. Cameras and a doorbell are now on the network, and they are exactly the kind of device the flat network lesson below warns about. The access points can map a wireless network to a VLAN, which the old mesh could not, so the capability exists end to end for the first time. The boundary no longer has to wait for storage. The cameras justify it, and the [roadmap](#roadmap) entry now says so.
 
-One caveat matters more than the switch configuration itself: overlay VPN tunnels bypass layer 2 isolation entirely. Segmentation at the switch does not by itself isolate devices that share a tailnet, since the overlay builds its own reachability on top of whatever the physical network does. Enforcing that boundary requires a separate access control rule at the overlay, not a VLAN.
+One caveat matters more than the switch configuration itself: overlay VPN tunnels bypass layer 2 isolation entirely. Segmentation at the switch does not by itself isolate devices that share the overlay, since the overlay builds its own reachability on top of whatever the physical network does. Enforcing that boundary requires a separate access control rule at the overlay, not a VLAN.
 
 ---
 
@@ -62,13 +62,13 @@ Proxmox VE on a small form factor node, running three guests with distinct jobs:
 
 | Guest | Purpose | Notes |
 |---|---|---|
-| Rocky Linux | RHCSA study environment | Snapshotted at a clean baseline so destructive exercises revert in seconds |
-| Home Assistant OS | Smart home control plane | Treated as a household service, not a lab toy |
+| Rocky Linux | Linux administration practice | Snapshotted at a clean baseline so destructive exercises revert in seconds |
+| Home automation OS | Smart home control plane | Treated as a household service, not a lab toy |
 | Docker host | Container workloads | The landing spot for DNS filtering, secrets management, and log collection |
 
-Snapshot discipline is applied to all guests at known good states. The Rocky guest in particular is built to be broken: the entire point of an RHCSA environment is that you can destroy the bootloader, corrupt a filesystem, or lock yourself out of SELinux and roll back in under a minute.
+Snapshot discipline is applied to all guests at known good states. The Rocky guest in particular is built to be broken: the entire point of a practice environment is that you can destroy the bootloader, corrupt a filesystem, or lock yourself out of SELinux and roll back in under a minute.
 
-Alongside the hypervisor node, a small form factor Mac acts as the control plane host. It runs the monitoring stack, the agent runtime, the knowledge vault, and the dashboards. In November 2026 it moved from 16 GB to 32 GB of memory. The old host was swapping constantly; the new one runs the same workload with zero swap. The move used the operating system's own migration tool restoring from a Time Machine backup, and the old host was kept untouched for a week as a rollback path. What that migration did not carry over is written up in [Incidents](#incidents).
+Alongside the hypervisor node, a small form factor Mac acts as the control plane host. It runs the monitoring stack, the agent runtime, the knowledge vault, and the dashboards. In November 2026 it moved from 16 GB to 32 GB of memory. The old host was swapping constantly; the new one runs the same workload with zero swap. The move used the operating system's own migration tool restoring from a Time Machine backup. The old host stayed available as a rollback path until it was recorded as wiped on 17 Nov, two weeks after the move. What that migration did not carry over is written up in [Incidents](#incidents).
 
 **Structural honesty about this layer:** it is one node with one disk carrying three workloads. That is a normal and appropriate lab design, but it concentrates risk, and pretending otherwise would be the kind of self deception that makes labs useless as preparation. Multi node clustering is a deliberate future step, ahead of faster networking, because two modest nodes teach quorum, live migration, and failover while one fast node teaches nothing new.
 
@@ -104,9 +104,9 @@ Log rotation and size caps are also missing. That gap stopped being theoretical 
 
 ## Layer 3: Knowledge and agent orchestration
 
-This layer runs AI agents on the control plane host and gives them one shared memory.
+This layer runs scheduled automation and coding agents on the control plane host and gives them one shared memory.
 
-One agent runtime owns all scheduled and unattended work: morning briefings, an inbox watch, the daily login self check, and the weekly host health report. It delivers to a phone over iMessage. Two coding agents (Claude Code and Codex CLI) do the engineering work, interactively and, since November 2026, inside the nightly loop described below. A third agent runtime used earlier in the lab has been retired and stopped, which removed one set of credentials, one scheduler, and one notification channel from the environment.
+One agent runtime owns all scheduled and unattended work: morning briefings, an inbox watch, the daily login self check, and the weekly host health report. It delivers to a phone over iMessage. Two coding agents from different vendors, a builder and a reviewer, do the engineering work, interactively and, since November 2026, inside the nightly loop described below. A third agent runtime used earlier in the lab has been retired and stopped, which removed one set of credentials, one scheduler, and one notification channel from the environment.
 
 The knowledge vault was rebuilt in October 2026. Raw notes and agent session summaries land in an inbox, and a smaller, cheaper model compiles them nightly into linked wiki pages. A single committer process owns git for the vault, so no agent writes history directly. An MCP server exposes the vault to chat apps, behind OAuth, through the one funnel endpoint described in [Layer 0](#layer-0-physical-and-network). Since November 2026 the morning briefings are archived into the vault every day, and the standing rules for the nightly loop live there as well.
 
@@ -128,8 +128,8 @@ In November 2026 the lab started on a loop in which agents improve the lab's own
 
 | Role | Who | What it may do |
 |---|---|---|
-| Builder | Claude Code | Writes code on its own branch in its own worktree |
-| Reviewer | Codex CLI | Reads the diff cold in a read only sandbox and returns a verdict in a fixed schema |
+| Builder | A coding agent | Writes code on its own branch in its own worktree |
+| Reviewer | A second coding agent from another vendor | Reads the diff cold in a read only sandbox and returns a verdict in a fixed schema |
 | Operator | The scheduled agent runtime | Schedules, reports, and keeps the backlog. Never writes code |
 | Merger | A human | The only one who merges or pushes to the main branch |
 
@@ -137,11 +137,11 @@ The reviewer is a different model from a different vendor on purpose. An indepen
 
 Memory between runs lives in plain files in each repository: a progress log, a feature list in which every item stays marked unverified until its tests pass and the reviewer approves, and one gate script that compiles, lints, and runs the tests offline. The standing rules live in the knowledge vault, outside the repositories, and the loop cannot write to them.
 
-**What exists today, and nothing more.** The first phase is built: the rules, the gate script, a baseline of 12 tests on a repository that had none, and a runner that takes its proposer and reviewer as configuration values. It has run once, in dry run mode. The builder wrote a set of tests in its own worktree, the gate passed with 42 tests, and the reviewer approved with written reasons. That run loaded six tools and no external connectors, so nothing outside the repository was reachable from it.
+**What exists today, and nothing more.** The first phase is built: the rules, the gate script, a baseline of 12 tests on a repository that had none, and a runner that takes its proposer and reviewer as configuration values. Its first run, in dry run mode, went like this: the builder wrote a set of tests in its own worktree, the gate passed with 42 tests, and the reviewer approved with written reasons. That run loaded six tools and no external connectors, so nothing outside the repository was reachable from it. The loop now runs every night at 02:00, still in dry run mode, and its branches wait for a human to read and merge them.
 
-**What does not exist yet.** The loop opens no pull requests and has no schedule. It does not run as its own operating system user, and it has no CPU or memory cap. The shell filter in the runner is a pattern match, not a sandbox, so the dedicated user is the real boundary and it is not there. Until it is, the loop stays in dry run.
+**What does not exist yet.** The loop opens no pull requests. It does not run as its own operating system user, and it has no CPU or memory cap. The shell filter in the runner is a pattern match, not a sandbox, so the dedicated user is the real boundary and it is not there. Until it is, the loop stays in dry run.
 
-**The rule is a convention, not a control.** An earlier loop in this lab merged and pushed its own work unattended. It worked, and it is now paused because it contradicts the first rule of the new one. On the same day the no merge rule was written, I told an agent to do one merge and push by hand to clear a blocked branch, and it did, after asking me to confirm the exception. Nothing technical would have stopped it. A rule that depends on every agent choosing to follow it needs branch protection behind it, and that is on the [roadmap](#roadmap).
+**The rule is a convention, not a control.** An earlier loop in this lab merged and pushed its own work unattended. It worked, and it was paused on 15 Nov 2026 because it contradicts the first rule of the new one; the lab inventory records it as removed on 16 Nov. On the same day the no merge rule was written, I told an agent to do one merge and push by hand to clear a blocked branch, and it did, after asking me to confirm the exception. Nothing technical would have stopped it. A rule that depends on every agent choosing to follow it needs branch protection behind it, and that is on the [roadmap](#roadmap).
 
 ---
 
@@ -322,7 +322,7 @@ Ordered by value delivered rather than by how interesting the project is. The un
 | 9 | VLAN segmentation configuration | The switch and the access points both support it. Cameras and a doorbell on a flat network are now the reason, not a future storage tier. |
 | 10 | Multi node cluster, then multigig internal networking | Quorum and failover are the next learning step; multigig only once local transfers saturate Gigabit |
 
-Deliberately **not** on the roadmap: faster internet service. The internal network is the constraint, not the circuit, and buying bandwidth to solve a switching problem is how labs get expensive without getting better.
+Faster internet service is no longer a roadmap question: the 5 Gbps service went in during September 2026. The internal network is now the tighter constraint, and the measurements in [Performance notes](#performance-notes) were taken on the earlier 1 Gbps service.
 
 ---
 
@@ -330,7 +330,7 @@ Deliberately **not** on the roadmap: faster internet service. The internal netwo
 
 | Capability | Evidence |
 |---|---|
-| Linux administration | Rocky Linux RHCSA guest, rebuilt from snapshot, in [Layer 1](#layer-1-compute-and-virtualization) |
+| Linux administration | Rocky Linux practice guest, rebuilt from snapshot, in [Layer 1](#layer-1-compute-and-virtualization) |
 | Type 1 virtualization | Proxmox VE host and snapshot discipline in [Layer 1](#layer-1-compute-and-virtualization) |
 | Network troubleshooting | Link speed and bottleneck isolation in the [troubleshooting playbook](#troubleshooting-playbook) |
 | Monitoring and alerting design | External dead man switch reasoning in [Layer 2](#layer-2-observability-and-operations) |
@@ -362,4 +362,4 @@ You are free to share and adapt the material for any purpose, including commerci
 
 Suggested attribution:
 
-> "Home Lab: Architecture, Operations, and Lessons" by [islamelsayed0](https://github.com/islamelsayed0/homelab), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+> "Home Lab: Architecture, Operations, and Lessons" by Islam Elsayed, licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).

@@ -48,7 +48,8 @@ All dates 2026, US Eastern (EST).
 | 9 Nov | New host backup repository. Two snapshots taken; `restic check` clean |
 | By 13 Nov | Heartbeat check in URL and backup password restored in the active keychain |
 | 15 Nov | Browser terminal fixed ([INC-004](../INC-004-crash-loop-96499-restarts/)) |
-| 17 Nov | Old host wiped after the new one passed its checks |
+
+Post incident follow up: the old host, kept as a rollback path until then, was recorded as wiped on 17 Nov.
 
 ## Root cause analysis
 
@@ -69,14 +70,14 @@ The migration tool restored the old login keychain under a renamed file, locked 
 
 ## Resolution and verification
 
-Missing secrets were recreated in the active keychain, permissions granted again and services rebound to the new address. Both restic jobs got new repositories with new passwords. Verification: the new vault repository took its first snapshot on 7 Nov. The new host repository took two snapshots and passed `restic check` on 9 Nov. Before the old host was wiped on 17 Nov, the heartbeat was confirmed reaching the outside service and a backup was confirmed running to completion.
+Missing secrets were recreated in the active keychain, permissions granted again and services rebound to the new address. Both restic jobs got new repositories with new passwords. Verification: the new vault repository took its first snapshot on 7 Nov. The new host repository took two snapshots and passed `restic check` on 9 Nov. Before the old host was wiped (recorded on 17 Nov), the heartbeat was confirmed reaching the outside service and a backup was confirmed running to completion.
 
 ## Corrective and preventive actions
 
 | Action | Type | Status | Verification |
 |---|---|---|---|
 | Restore the heartbeat URL and set new passwords for both backup jobs | Mitigate | Done | Heartbeat reached the outside service; a backup ran to completion; `restic check` clean on 9 Nov |
-| Keep the old host as rollback until heartbeat and backup pass on the new one | Mitigate | Done | Old host wiped on 17 Nov, after both checks |
+| Keep the old host as rollback until heartbeat and backup pass on the new one | Mitigate | Done | Old host recorded as wiped on 17 Nov, after both checks |
 | Take the chat integration that lost its secret out of service | Mitigate | In place | Recorded as removed on 7 Nov. No check recorded |
 | Run a daily login self check before the morning scheduled jobs | Detect | In place | Runs daily. No deliberate failure test recorded |
 | Publish a post migration checklist covering keychain, permissions, overlay address, publishing and end to end checks | Prevent | Done | Published in the README troubleshooting playbook. Not yet used on a migration |

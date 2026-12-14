@@ -18,17 +18,17 @@ From 6 Jul to 4 Oct 2026 the lab's Python security collector could not read the 
 
 ## Impact
 
-- The overlay device inventory did not change for about three months. The collector's log holds 21,676 failures, one per 5 minute run.
+- The overlay device inventory did not change for about three months. The collector's log holds 21,676 failures from its 5 minute runs.
 - The new device alert reads the collected device list, so it could not fire for anything that joined in the window. The first good run raised it for a Windows machine on the overlay since July.
 - The collector has no overlay device history for the window.
 
 ## Detection
 
-How the failure was noticed is not recorded. The collector has seven alert rules, and none covers a failed collection step, so the failure existed only as a log line every 5 minutes. The fix date is 4 Oct, the date on the edited collector's backup copy and the archived log; the change log records it under 6 Oct, the day that notes folder was created.
+How the failure was noticed is not recorded. The collector has seven alert rules, and none covers a failed collection step, so the failure existed only as a log line every 5 minutes.
 
 ## Timeline
 
-All dates 2026, US Eastern (EDT). Times of day were not recorded.
+All dates 2026, US Eastern (EDT). Times of day were not recorded. The 4 Oct date comes from the edited collector's backup copy and the archived log; the change log records the fix under 6 Oct, the day its notes folder was created.
 
 | Date | Event |
 |---|---|
@@ -59,7 +59,7 @@ What changed on 6 Jul to start the failure is not recorded.
 
 The collector's command helper now passes `PWD` and `SHLVL` to every command it runs. When a command returns something other than JSON, the collector logs that output instead of a bare parse error.
 
-Verification: the test launchd job failed without `PWD` and worked with it, and a scheduled run then updated all six devices. That run also raised the new device alert on a real device, which exercised the alert rule end to end.
+Verification: the test launchd job failed without `PWD` and worked with it, and a scheduled run then updated all six devices. That run also raised the new device alert on a real device, which showed the rule fires again once it has fresh data.
 
 On 6 Oct a new job began forwarding collector alerts to the phone every 15 minutes, read only and from a baseline. Its noise filter drops new port alerts for short lived system ports and for listeners bound to the host alone, 179 of the 184 alerts up to then.
 

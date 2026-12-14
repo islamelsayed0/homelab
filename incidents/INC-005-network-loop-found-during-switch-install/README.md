@@ -14,7 +14,7 @@
 
 ## Executive summary
 
-While a new managed switch was being cabled, one machine came up with a self assigned link local address, which meant its DHCP request got no answer. Tracing the physical path found the cause, an uplink that was not fully seated. The same tracing found a second, independent fault: a redundant cable run that formed a layer 2 loop between two switch ports, on a switch whose loop prevention was not yet enabled. The uplink was seated, the redundant run removed and loop prevention turned on, so the switch now blocks a redundant path instead of forwarding traffic around it.
+While a new managed switch was being cabled, one machine came up with a self assigned link local address, which meant its DHCP request got no answer. Tracing the physical path found the cause, an uplink that was not fully seated. The same tracing found a second, independent fault: a redundant cable run that formed a layer 2 loop between two switch ports, on a switch whose loop prevention was not yet enabled. The uplink was seated, the redundant run removed and the switch's loop prevention turned on.
 
 ## Impact
 
@@ -59,7 +59,7 @@ The loop was a latent fault. A redundant run connected two ports on the same swi
 
 ## Resolution and verification
 
-The uplink was seated fully and the redundant run removed. Loop prevention was enabled on the switch. Spanning Tree Protocol is the standard control for this failure class: it detects redundant paths, blocks one to leave a loop free topology, and unblocks the backup path if the active one fails. The 28 Nov 2026 network inventory records loop prevention as on for that switch. Its devices moved to a different switch on 11 Dec 2026, which is covered by an open action below.
+The uplink was seated fully and the redundant run removed. Loop prevention was enabled on the switch. The record names that setting, not the protocol behind it. Spanning Tree Protocol is the standard control for this failure class: it detects redundant paths, blocks one to leave a loop free topology, and unblocks the backup path if the active one fails. The 28 Nov 2026 network inventory records loop prevention as on for that switch. Its devices moved to a different switch on 11 Dec 2026, which is covered by an open action below.
 
 ## Corrective and preventive actions
 
@@ -74,7 +74,7 @@ The uplink was seated fully and the redundant run removed. Loop prevention was e
 ## What I learned
 
 - A self assigned address proves the DHCP request got no answer. It does not say where the request was lost, so I check link state and the physical path before the server's configuration.
-- Loop prevention is a day zero setting. Spanning tree belongs on before a switch carries traffic, because one redundant cable is enough to start a broadcast storm.
-- Spanning tree is graph theory running on hardware. It computes a loop free tree over the switch topology and keeps the blocked link as a standby path, so redundancy and loop safety can coexist.
+- Loop prevention is a day zero setting. It belongs on before a switch carries traffic, because one redundant cable is enough to start a broadcast storm.
+- Tracing the whole physical path finds latent faults as well as the active one. The loop caused no recorded symptom and came to light only because the uplink was traced by hand.
 
-Skills shown: layer 2 switching, Spanning Tree Protocol and loop prevention, DHCP troubleshooting, physical layer diagnosis.
+Skills shown: layer 2 switching, switch loop prevention, DHCP troubleshooting, physical layer diagnosis.

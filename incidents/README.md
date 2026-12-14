@@ -6,7 +6,7 @@ Ten failures in this home lab, each with its own report in one format: header ta
 
 | ID | Period | Title | Severity | Status | Root cause | Control added |
 |---|---|---|---|---|---|---|
-| [INC-001](INC-001-heartbeat-reported-success-while-down/) | Before 13 Aug 2026 | Heartbeat monitor reported success while sending nothing | SEV2 | Resolved | Credential | Every monitor's alert path tested with a deliberate failure |
+| [INC-001](INC-001-heartbeat-reported-success-while-down/) | Before 13 Aug 2026 | Heartbeat monitor reported success while sending nothing | SEV2 | Resolved | Credential | A monitor counts as working only after a deliberate failure fires its alert |
 | [INC-002](INC-002-hardware-migration-lost-secrets-and-backups/) | 3 to 15 Nov 2026 | Hardware migration lost secrets and broke backups | SEV1 | Resolved | Credential | Post migration checklist, daily login self check, rollback host kept until end to end checks passed |
 | [INC-003](INC-003-unrotated-log-grew-to-26gb/) | Found 1 Nov 2026 | Unrotated metrics log grew to 26 GB | SEV3 | Mitigated | Capacity | Weekly flag on any log directory over 2 GB. Rotation and caps open |
 | [INC-004](INC-004-crash-loop-96499-restarts/) | 3 to 15 Nov 2026 | Service crash looped 96,499 times over twelve days | SEV3 | Resolved | Credential | Direct fix only. Restart count alerting open |
@@ -24,13 +24,14 @@ Ten failures in this home lab, each with its own report in one format: header ta
 - Status: 8 Resolved, 2 Mitigated.
 - Root cause categories: 5 Credential, 2 Physical, 1 Capacity, 1 Configuration, 1 Deployment.
 - Controls added: 15 preventive or detective actions are Done or In place across the reports, plus a restic restore test that passed on 4 Oct 2026.
-- Still open: a second backup medium and an off site copy, loud failure on missing secrets, a secrets vault, log rotation and size caps, and restart count alerting. Each is a roadmap item or an open action in its report.
+- Open on the roadmap: a second backup medium and an off site copy (items 1 and 2), a tested migration runbook (item 3), loud failure on missing secrets with log rotation and size caps (item 4), a secrets vault (item 5) and centralised logging (item 8).
+- Open in the reports only: restart count alerting, loop prevention on the replacement switch, cable labels, an alert on failed collection, a monthly restore test, an expiry check independent of the renewal job, a self check of the gateway's own login, a restart after each build and a page check in uptime monitoring.
 
 ## Themes
 
 ### Silent failures that reported success
 
-The heartbeat in INC-001 logged success while posting to nothing. In INC-006 a command printed an error and exited 0, and the collector took the exit code as success for three months. In INC-004 launchd kept restarting a failing service, which made it look managed for 12 days. Controls now in place: a deliberate failure test before a monitor counts as working, and output validation that logs the raw text on failure.
+The heartbeat in INC-001 logged success while posting to nothing. In INC-006 a command printed an error and exited 0, and the collector took the exit code as success for three months. In INC-004 a start script exited quietly on a missing secret, and launchd restarted it 96,499 times in 12 days with nothing reading the count. Controls now in place: a deliberate failure test before a monitor counts as working, and a collector that logs the raw output whenever a command returns something other than JSON.
 
 ### Secrets and state lost in migration
 

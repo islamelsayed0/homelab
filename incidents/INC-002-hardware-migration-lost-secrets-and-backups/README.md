@@ -22,7 +22,7 @@ On 3 Nov 2026 the control plane host moved to new hardware through a full restor
 |---|---|
 | Vault backup (restic, hourly) | Failed every hour from 3 Nov until a new repository took its first snapshot at 11:42 on 7 Nov |
 | Host backup (restic, nightly) | Failed every night from 4 to 9 Nov, six nights. New repository created on 9 Nov |
-| Backup history | The old vault repository was deleted and its password is lost, so its history is gone. The old host repository is kept but cannot be read with the credentials available |
+| Backup history | The old vault repository's password could not be confirmed, so its history could not be read, and the repository was later deleted. The old host repository is kept but cannot be read with the credentials available |
 | Remaining copy | Time Machine kept running, so one full copy existed throughout. It sits on the same drive as both restic repositories |
 | Monitoring | The dead man switch reported the host down while it was up. Silent period not recorded |
 | Host identity | New overlay address, so services bound to the old one crashed on start. Remote access and overlay publishing off. Messaging sender list not migrated (fixed 3 Nov) |
@@ -88,7 +88,7 @@ Missing secrets were recreated in the active keychain, permissions granted again
 
 - Secrets are state, and a file level restore does not migrate them. Every file came back and no usable secret did, so secrets need their own inventory, migration step and restore test.
 - A backup is only as recoverable as the credential that opens it. The old vault history was lost with its password, so repository passwords need a copy that does not depend on the host being replaced.
-- One credential store is one failure domain. A single locked keychain stopped the heartbeat and both backups on the same day, which is why a secrets vault is on the roadmap.
+- One credential store is one failure domain. A single locked keychain stopped the heartbeat and both backups within a day of the move, which is why a secrets vault is on the roadmap.
 - A migration is finished when end to end checks pass, not when the tool reports success. The tool reported success on day one; keeping the old host as rollback until the heartbeat and a backup passed is what made the recovery safe.
 
 Skills shown: hardware migration with rollback, macOS keychain secrets management, restic backup repositories and integrity checks, dead man switch monitoring, overlay networking.

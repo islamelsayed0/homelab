@@ -61,7 +61,7 @@ The same day a daily renewal job went in at 04:15. When 21 days or fewer remain,
 
 ## What I learned
 
-- Certificates need automated renewal and expiry monitoring, not a manual step or a calendar reminder. A manual renewal with no alert is an outage with a date already on it.
+- Certificates need automated renewal and expiry monitoring. A manual renewal with no alert is an outage with a date already on it.
 - A renewal is verified by what the endpoint serves. A new file on disk proves nothing until the restarted service presents it, so the job checks the served certificate.
 - A job that is silent when healthy needs an independent check. If the renewal job stops running it looks the same as a healthy one, so an expiry check outside the job is the next control.
 

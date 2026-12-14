@@ -19,7 +19,7 @@ On 10 Dec 2026 the page of a personal web app on the control plane host was foun
 ## Impact
 
 - The app's page returned HTTP 500. The API kept working.
-- How long the page was down is not recorded. If the build was the trigger, as inferred below, the errors began after that build, which is dated only "after 8 Nov".
+- How long the page was down is not recorded. If the build was the trigger, as inferred below, the errors began after that build, and the record places the build only after 8 Nov.
 - No data loss is recorded.
 
 ## Detection

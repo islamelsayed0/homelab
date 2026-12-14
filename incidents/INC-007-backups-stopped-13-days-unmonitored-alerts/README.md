@@ -24,7 +24,7 @@ From 21 Sep to 4 Oct 2026 the control plane host took no backups, because the ex
 
 ## Detection
 
-Restic's failure alerts were routed only to a monitoring chat channel that was not monitored. Time Machine could not mount its destination and raised no alert. How the gap was found on 4 Oct is not recorded; it was 13 days after the window began.
+Restic's failure alerts were routed only to a monitoring chat channel that was not being read. Time Machine could not mount its destination and raised no alert. How the gap was found on 4 Oct is not recorded; it was 13 days after the window began.
 
 There was a second gap. No backup logs exist for 22 Sep to 1 Oct, and the backup notes infer the host was off or asleep. A job that does not run sends no failure alert, even to an unmonitored channel.
 
@@ -48,7 +48,7 @@ Both backup layers write to one external drive, and that drive was disconnected,
 1. Why were there no backups? The destination drive for both layers was disconnected.
 2. Why did both layers stop? Both write to that same drive.
 3. Why did it last 13 days? Restic's alerts went to a channel that was not monitored, and Time Machine raised no alert.
-4. Why was there no alert at all on some nights? The job did not run, and the alerting depended on the job running to report its own failure.
+4. Why was there no alert at all on some nights? No logs exist for 22 Sep to 1 Oct, so the job most likely did not run, and the alerting depended on the job running to report its own failure.
 
 How the drive came to be disconnected is not recorded.
 

@@ -24,7 +24,7 @@ After the hardware move in [INC-002](../INC-002-hardware-migration-lost-secrets-
 
 ## Detection
 
-The status dashboard listed the service as failing within days of the move, and it went on the open items list. It was triaged as low priority because nothing depended on it. On 13 Nov a migration status note listed setting the terminal's password among four tasks that needed the owner at the machine. The fix came on 15 Nov, when the terminal was next needed and reported not working. launchd counted every restart, but no alert read that count, so the loop raised no signal of its own.
+The status dashboard listed the service as failing within days of the move, and it went on the open items list. It was triaged as low priority because nothing depended on it. On 13 Nov a migration status note listed setting the terminal's password among four tasks that needed the owner at the machine. The fix came on 15 Nov, after the owner reported the terminal not working. launchd counted every restart, but no alert read that count, so the loop raised no signal of its own.
 
 ## Timeline
 
@@ -49,7 +49,7 @@ The start script read the service's login secret from a keychain item. The hardw
 ## Contributing factors
 
 1. The start script exited on a missing secret with nothing that could raise an alert.
-2. Restart counts were not monitored, so a crash loop looked like a service under management.
+2. Restart counts were not monitored, so 96,499 restarts produced no signal.
 3. Triage by dependency kept the item low on the list, because no other service needed it.
 
 ## Resolution and verification
@@ -75,7 +75,7 @@ Opening a full terminal session in a browser was left to the owner, and that res
 
 ## What I learned
 
-- A restart loop is not health. A supervisor that restarts a failing process forever makes it look managed; the restart count and the repeated exit code 44 were the real signal, and they need an alert.
+- A restart loop is not health. launchd restarted the terminal 96,499 times and nothing read the count, so the restart count and a repeated exit code need an alert of their own.
 - A dashboard is for diagnosis and an alert is for detection. A failure that only shows on a dashboard waits until someone needs the service.
 - An authentication fix is verified in both directions. A 200 with the right login proves little until no login and a wrong login both get 401.
 
